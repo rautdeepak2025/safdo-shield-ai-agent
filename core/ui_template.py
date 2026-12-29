@@ -293,6 +293,6 @@ async function loadRedTeam() {{
 }}
 
 refreshState();
-<\\/script>
+</script>
 </body>
 </html>"""
