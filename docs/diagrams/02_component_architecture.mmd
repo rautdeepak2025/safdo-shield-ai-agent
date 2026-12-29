@@ -1,0 +1,34 @@
+%% Safdo Shield AI - Component architecture
+flowchart TB
+    UI["Local UI / Control centre<br/>12 views (v0.4)"] --> API["Local API<br/>token auth (v0.2)"]
+    API --> NORM["Normalizer and redaction<br/>secrets and personal data masked"]
+    NORM --> CORE["Agent core and planner<br/>local Ollama summary + deterministic fallback"]
+    CORE -->|proposed ActionSpec| CP{{"Security control plane<br/>single policy decision point"}}
+    REG["Asset registry"] --> CP
+    subgraph G["Guardian plugins (deterministic)"]
+        G1["Prompt and Content"]
+        G2["Credential"]
+        G3["Data and Privacy"]
+        G4["Document and Email"]
+        G5["MCP and Tool"]
+        G6["Payments"]
+        G7["Crypto (one plugin)"]
+        G8["Identity and Device"]
+        G9["Cloud Account"]
+        G10["Identity and Permissions"]
+        G11["Behaviour Monitor"]
+    end
+    CP --> G
+    G -->|GuardianResult| CP
+    PROF["Profiles<br/>Personal, Guardian, Business, Enterprise"] --> CP
+    CP --> DEC{"ALLOW / REQUIRE APPROVAL / BLOCK"}
+    DEC -->|REQUIRE APPROVAL| APR["Approval engine<br/>digest-bound, single-use, time-limited"]
+    PIN["Owner strong auth (PIN)<br/>CRITICAL actions"] --> APR
+    APR -->|re-check before execution| EX["Restricted executor<br/>synthetic sandbox (SIMULATED)"]
+    DEC -->|ALLOW| EX
+    KS["Emergency kill switch"] -.-> EX
+    DEC --> AUD["Audit and evidence engine<br/>SHA-256 chain, Ed25519 checkpoints"]
+    APR --> AUD
+    EX --> AUD
+    DB[("Local SQLite")] --- APR
+    DB --- AUD

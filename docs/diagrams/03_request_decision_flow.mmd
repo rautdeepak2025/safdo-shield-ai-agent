@@ -1,0 +1,27 @@
+%% Safdo Shield AI - Request decision flow
+flowchart TD
+    A["Owner request + untrusted content"] --> B["Normalize and redact secrets / personal data"]
+    B --> C["Agent proposes an action"]
+    C --> K{"Kill switch active?"}
+    K -->|yes| BLK["BLOCK"]
+    K -->|no| D["Identify asset type and source trust level"]
+    D --> E["Run applicable guardian plugins"]
+    E --> F["Merge results by highest severity<br/>apply profile policy"]
+    F --> G{"Decision"}
+    G -->|LOW risk, local| AL["ALLOW"]
+    G -->|attack detected| BLK
+    G -->|sensitive or unknown| AP["REQUIRE APPROVAL<br/>create single-use ticket"]
+    AP --> H{"Risk CRITICAL?"}
+    H -->|yes| P["Owner approval + PIN"]
+    H -->|no| O["Owner approval"]
+    P --> R{"Approved?"}
+    O --> R
+    R -->|no / expired| BLK
+    R -->|yes| RC{"Re-check: action unchanged?<br/>recipient, IBAN, amount, tool"}
+    RC -->|changed| INV["Invalidate approval<br/>fail closed"]
+    RC -->|unchanged| EX["Execute in restricted synthetic sandbox"]
+    AL --> EX
+    EX --> V["Verify outcome"]
+    V --> AU["Append to hash-chained audit log"]
+    BLK --> AU
+    INV --> AU

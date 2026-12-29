@@ -1,0 +1,21 @@
+%% Safdo Shield AI - Audit hash chain and signed checkpoints
+flowchart LR
+    GEN["Genesis hash"] --> E1
+    subgraph CHAIN["SHA-256 hash chain (secrets scrubbed before write)"]
+        E1["Event 1<br/>request received<br/>hash = H(ts, type, risk, actor, payload, prev)"]
+        E2["Event 2<br/>guardian findings"]
+        E3["Event 3<br/>approval requested"]
+        E4["Event 4<br/>owner approved"]
+        E5["Event 5<br/>executed (SIMULATED)"]
+    end
+    E1 -->|prev_hash| E2 -->|prev_hash| E3 -->|prev_hash| E4 -->|prev_hash| E5
+    E5 --> CP1["Signed checkpoint<br/>head seq, event count, head hash, nonce<br/>Ed25519 signature"]
+    KEY["Signing key<br/>local, private"] --> CP1
+    CP1 --> PIN["Pinned public key<br/>kept outside the database"]
+    CP1 --> EXP["Exported evidence bundle"]
+    PIN --> VER{"Verify"}
+    EXP --> VER
+    CHAIN --> VER
+    VER -->|hashes and sequence consistent,<br/>head matches checkpoint| OK["VALID"]
+    VER -->|edited row, deleted row,<br/>or truncated tail| BAD["TAMPER DETECTED"]
+    NOTE["Tamper-evident, not immutable"] -.-> VER

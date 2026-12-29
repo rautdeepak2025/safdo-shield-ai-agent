@@ -1,0 +1,32 @@
+%% Safdo Shield AI - Approval binding and strong auth
+sequenceDiagram
+    autonumber
+    participant AG as AI agent
+    participant CP as Control plane
+    participant AP as Approval engine
+    participant OW as Owner
+    participant EX as Restricted executor
+    participant AU as Audit log
+
+    AG->>CP: Propose payment (recipient, IBAN A, amount)
+    CP->>AP: Create ticket, digest = SHA-256(action + recipient + IBAN + amount + ...)
+    AP->>AU: Ticket created
+    AP-->>OW: Preview: recipient, IBAN A, amount, reason
+    alt CRITICAL action
+        OW->>AP: Approve + owner PIN
+        AP->>AP: Verify PIN (missing or wrong = reject)
+    else HIGH action
+        OW->>AP: Approve
+    end
+    AP->>AU: Approved by owner (single-use)
+    Note over AG,EX: Attacker changes IBAN A to IBAN B after approval
+    AP->>AP: Mandatory re-check: recompute digest
+    alt Digest differs
+        AP->>AU: Approval INVALIDATED (fail closed)
+        AP-->>OW: Payment stopped, new approval needed showing IBAN B
+    else Digest matches and not expired
+        AP->>EX: Execute once
+        EX->>AU: Execution result
+    end
+    AG->>AP: Replay same approval
+    AP->>AU: Replay blocked

@@ -1,0 +1,27 @@
+%% Safdo Shield AI - System context
+flowchart LR
+    OWNER["Owner<br/>(person)"]
+    AGENT["AI agents<br/>(assistants acting for the owner)"]
+    CONTENT["Untrusted content<br/>email, invoices, documents, web pages"]
+    subgraph GUARD["Safdo Shield AI - Agentic Security and Trust Guardian"]
+        CP["Deterministic control plane<br/>policy, approvals, audit"]
+    end
+    subgraph ASSETS["Assets agents can touch"]
+        PAY["Payments and bank transfers (IBAN)"]
+        CRED["Credentials and secrets"]
+        MCP["MCP servers and tools"]
+        DATA["Personal data"]
+        DOCS["Documents and email"]
+        DEV["Devices"]
+        CLOUD["Cloud accounts"]
+        ID["Identity and permissions"]
+        CRYPTO["Crypto wallets<br/>(one plugin)"]
+    end
+    JUDGE["Judges<br/>no-install static demo"]
+
+    OWNER -->|requests, approvals, PIN| CP
+    CONTENT -->|read by| AGENT
+    AGENT -->|proposed actions| CP
+    CP -->|ALLOW / REQUIRE APPROVAL / BLOCK| ASSETS
+    CP -->|status, reasons, evidence| OWNER
+    JUDGE -->|runs scenarios| GUARD

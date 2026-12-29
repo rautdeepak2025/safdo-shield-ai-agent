@@ -1,0 +1,32 @@
+%% Safdo Shield AI - Threat model and trust boundaries
+flowchart LR
+    subgraph OUT["Untrusted zone"]
+        ATK["Attacker content<br/>injection, invoice fraud, impersonation"]
+        TOOLS["Third-party MCP tools"]
+    end
+    subgraph AGENTZ["Agent zone"]
+        AG["AI agent + LLM<br/>never final security authority"]
+    end
+    subgraph GUARDZ["Guardian zone (trusted computing base)"]
+        CP["Deterministic control plane"]
+        GP["Guardian plugins"]
+        AP["Approval engine"]
+        AU["Audit engine"]
+        KS["Kill switch"]
+    end
+    subgraph OWNERZ["Owner zone"]
+        OW["Owner<br/>approvals + PIN"]
+    end
+    subgraph ASSETZ["Asset zone (SIMULATED in prototype)"]
+        AS["Payments, credentials, data, documents,<br/>devices, cloud, identity, wallets"]
+    end
+    ATK -->|B3 content boundary:<br/>treat as data, detect injection| AG
+    TOOLS -->|B4 tool boundary:<br/>allowlist, manifest checks| AG
+    AG -->|B2 agent boundary:<br/>proposed actions only, no self-approval| CP
+    OW -->|B1 owner boundary:<br/>API token, PIN| AP
+    CP --> GP --> CP
+    CP --> AP
+    CP --> AU
+    KS -.-> CP
+    CP -->|B5 execution boundary:<br/>restricted executor| AS
+    AU -->|B6 evidence boundary:<br/>pinned key, exported checkpoints| OW

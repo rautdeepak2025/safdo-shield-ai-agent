@@ -1,0 +1,22 @@
+%% Safdo Shield AI - Deployment (local-first)
+flowchart TB
+    subgraph LOCAL["Owner's computer (local-first)"]
+        BR["Browser UI<br/>control centre"]
+        APP["FastAPI app<br/>127.0.0.1"]
+        CORE["Guardian core<br/>policy, guardians, approvals, audit"]
+        OLL["Ollama local model<br/>summaries only"]
+        SQL[("SQLite<br/>tickets, audit, checkpoints")]
+        KEY["Ed25519 signing key<br/>local file"]
+        BR --> APP --> CORE
+        CORE --> OLL
+        CORE --> SQL
+        CORE --> KEY
+    end
+    subgraph PUBLIC["Public hosting for judges"]
+        PAGES["Static judge demo<br/>no install, labelled SIMULATED parts"]
+    end
+    subgraph EXT["External systems"]
+        SIM["Banks, wallets, MCP servers,<br/>cloud accounts: SIMULATED in prototype"]
+    end
+    JUDGE["Judges"] --> PAGES
+    CORE -.->|no real connection in prototype| SIM

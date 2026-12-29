@@ -1,0 +1,21 @@
+%% Safdo Shield AI - Guardian plugin model
+flowchart TB
+    ACT["Proposed action"] --> REG["Asset registry<br/>which guardians apply"]
+    REG --> IFACE["Guardian interface<br/>inspect(action, context) -> GuardianResult"]
+    subgraph PLUGINS["Plugins - same interface, deterministic"]
+        P1["Prompt and Content"]
+        P2["Credential"]
+        P3["Data and Privacy"]
+        P4["Document and Email"]
+        P5["MCP and Tool"]
+        P6["Payments (IBAN)"]
+        P7["Crypto (one plugin)"]
+        P8["Identity and Device"]
+        P9["Cloud Account"]
+        P10["Identity and Permissions"]
+    end
+    IFACE --> PLUGINS
+    PLUGINS --> RES["GuardianResult<br/>asset_type, findings, severity,<br/>recommended_decision, reason, evidence"]
+    RES --> MERGE["Control plane merges by highest severity<br/>+ profile policy"]
+    MERGE --> SHARED["Shared approval engine<br/>and shared audit engine"]
+    NEW["New asset type =<br/>one new plugin + tests"] -.-> IFACE
