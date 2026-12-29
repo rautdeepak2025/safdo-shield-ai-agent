@@ -24,6 +24,7 @@ from typing import Any
 
 from core.credential_guardian import CredentialGuardian
 from core.models import ActionSpec
+from core.owner_registry import OwnerRegistry
 
 ACTION_DIGEST_DOMAIN = "SAFDO_AEGIS_ONE_ACTION_V1|"
 
@@ -37,10 +38,16 @@ def compute_action_digest(spec: ActionSpec) -> str:
 class ApprovalEngine:
     """Persistent SQLite single-use human approval gate."""
 
-    def __init__(self, db_path: str | Path = "safdo_aegis.db", guardian: CredentialGuardian | None = None) -> None:
+    def __init__(
+        self,
+        db_path: str | Path = "safdo_aegis.db",
+        guardian: CredentialGuardian | None = None,
+        owner_registry: OwnerRegistry | None = None,
+    ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.guardian = guardian or CredentialGuardian()
+        self.owner_registry = owner_registry or OwnerRegistry(db_path=self.db_path)
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
@@ -216,6 +223,8 @@ class ApprovalEngine:
         revalidation_spec: ActionSpec | None = None,
         strong_auth_verified: bool = False,
         require_strong_auth_for_critical: bool = True,
+        owner_pin: str | None = None,
+        require_revalidation: bool = False,
     ) -> dict[str, Any]:
         """Atomically resolve and consume an approval ticket (strictly single-use & replay-proof)."""
         if not approver_id or not approver_id.strip():
@@ -252,6 +261,15 @@ class ApprovalEngine:
                     "status": "PENDING_OWNER_APPROVAL",
                 }
 
+            # 2b. Verify approver identity against synthetic OwnerRegistry (fail-closed)
+            if not self.owner_registry.is_authorized_approver(clean_approver):
+                con.rollback()
+                return {
+                    "ok": False,
+                    "error": f"Unauthorized approver {clean_approver}: not active in synthetic OwnerRegistry (fail-closed).",
+                    "status": "PENDING_OWNER_APPROVAL",
+                }
+
             # 3. Expiry check (fail-closed)
             if now > float(row["expires_at"]):
                 con.execute(
@@ -267,7 +285,14 @@ class ApprovalEngine:
                     "proposed_tool": row["proposed_tool"],
                 }
 
-            # 4. Pre-execution action-binding revalidation (material mutation invalidates approval!)
+            # 4. Mandatory pre-execution action-binding revalidation (material mutation invalidates approval!)
+            if approve and require_revalidation and revalidation_spec is None:
+                con.rollback()
+                return {
+                    "ok": False,
+                    "error": "Mandatory pre-approval re-check failed: revalidation_spec is required.",
+                    "status": "PENDING_OWNER_APPROVAL",
+                }
             if approve and revalidation_spec is not None:
                 clean_args, _ = self.guardian.scrub_payload(revalidation_spec.args, path="reval.args")
                 reval_clean = ActionSpec(
@@ -297,9 +322,22 @@ class ApprovalEngine:
                     }
 
             # 5. Strong auth check for CRITICAL tier approvals
-            if approve and row["risk_tier"] == "CRITICAL" and require_strong_auth_for_critical and not strong_auth_verified:
-                con.rollback()
-                return {
+            pin_verified = False
+            if approve and row["risk_tier"] == "CRITICAL" and require_strong_auth_for_critical:
+                if owner_pin is not None:
+                    pin_verified = self.owner_registry.verify_owner_pin(clean_approver, owner_pin)
+                    if not pin_verified:
+                        con.rollback()
+                        return {
+                            "ok": False,
+                            "error": "Strong authentication failed: invalid synthetic owner PIN for CRITICAL action.",
+                            "status": "PENDING_OWNER_APPROVAL",
+                            "risk_tier": row["risk_tier"],
+                            "proposed_tool": row["proposed_tool"],
+                        }
+                elif not strong_auth_verified:
+                    con.rollback()
+                    return {
                     "ok": False,
                     "error": "CRITICAL action requires explicit strong-authentication confirmation before execution.",
                     "status": "PENDING_OWNER_APPROVAL",
