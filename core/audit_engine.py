@@ -41,12 +41,17 @@ class AuditEngine:
         db_path: str | Path = "safdo_aegis.db",
         signing_key_path: str | Path | None = None,
         guardian: CredentialGuardian | None = None,
+    auto_checkpoint_interval: int = 5,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.signing_key_path = Path(signing_key_path) if signing_key_path else self.db_path.with_suffix(".ed25519.key")
         self.guardian = guardian or CredentialGuardian()
+        self.auto_checkpoint_interval = max(1, int(auto_checkpoint_interval))
+        self.pinned_pubkey_path = self.db_path.with_suffix(".pinned.pub.pem")
+        self.checkpoint_sidecar_path = self.db_path.with_suffix(".checkpoint.json")
         self._private_key, self._public_key = self._load_or_create_signing_key()
+        self._pinned_public_key = self._load_or_pin_public_key()
         self._init_schema()
 
     def _load_or_create_signing_key(self) -> tuple[Ed25519PrivateKey, Ed25519PublicKey]:
@@ -65,6 +70,17 @@ class AuditEngine:
         self.signing_key_path.write_bytes(pem)
         os.chmod(self.signing_key_path, 0o600)
         return priv, priv.public_key()
+
+    def _load_or_pin_public_key(self) -> Ed25519PublicKey:
+        """Pin Ed25519 public key on first creation so key substitution is detected."""
+        current_pem = self.public_key_pem().encode("utf-8")
+        if self.pinned_pubkey_path.exists():
+            pinned_bytes = self.pinned_pubkey_path.read_bytes()
+            pinned_key = serialization.load_pem_public_key(pinned_bytes)
+            if isinstance(pinned_key, Ed25519PublicKey):
+                return pinned_key
+        self.pinned_pubkey_path.write_bytes(current_pem)
+        return self._public_key
 
     def public_key_pem(self) -> str:
         return self._public_key.public_bytes(
@@ -157,7 +173,7 @@ class AuditEngine:
                 (ts, event_type, risk_tier, actor, payload_json, prev_hash, ev_hash),
             )
             con.commit()
-            return {
+            result = {
                 "seq": cur.lastrowid,
                 "ts": ts,
                 "event_type": event_type,
@@ -169,6 +185,9 @@ class AuditEngine:
             }
         finally:
             con.close()
+        if (result["seq"] % self.auto_checkpoint_interval == 0 or risk_tier == "CRITICAL" or event_type.startswith("APPROVAL")):
+            self.create_signed_checkpoint()
+        return result
 
     def list_recent(self, limit: int = 40, risk_tier: str | None = None, event_type: str | None = None) -> list[dict[str, Any]]:
         con = self._connect()
@@ -228,7 +247,7 @@ class AuditEngine:
                 (checkpoint_id, created_at, max_seq, cnt, head_hash, nonce, sig_b64, pub_pem),
             )
             con.commit()
-            return {
+            ckpt = {
                 "checkpoint_id": checkpoint_id,
                 "created_at": created_at,
                 "head_seq": max_seq,
@@ -238,6 +257,11 @@ class AuditEngine:
                 "signature_b64": sig_b64,
                 "public_key_pem": pub_pem,
             }
+            try:
+                self.checkpoint_sidecar_path.write_text(json.dumps(ckpt, indent=2), encoding="utf-8")
+            except OSError:
+                pass
+            return ckpt
         finally:
             con.close()
 
@@ -254,7 +278,9 @@ class AuditEngine:
                 checkpoint["head_hash"],
                 checkpoint["nonce"],
             )
-            pub.verify(base64.b64decode(checkpoint["signature_b64"]), msg)
+            if checkpoint["public_key_pem"].strip() != self._pinned_public_key.public_bytes(encoding=serialization.Encoding.PEM, format=serialization.PublicFormat.SubjectPublicKeyInfo).decode().strip():
+                return False
+            self._pinned_public_key.verify(base64.b64decode(checkpoint["signature_b64"]), msg)
             return True
         except (InvalidSignature, KeyError, ValueError, AssertionError):
             return False
@@ -303,6 +329,18 @@ class AuditEngine:
                 dict(c) for c in con.execute("SELECT * FROM audit_checkpoints ORDER BY head_seq ASC").fetchall()
             ]
             checkpoints_to_check = list(stored_ckpts)
+            if self.checkpoint_sidecar_path.exists():
+                try:
+                    sidecar_ck = json.loads(self.checkpoint_sidecar_path.read_text(encoding="utf-8"))
+                    if isinstance(sidecar_ck, dict) and sidecar_ck.get("checkpoint_id"):
+                        checkpoints_to_check.append(sidecar_ck)
+                except (OSError, ValueError):
+                    return {
+                        "valid": False,
+                        "checked": len(rows),
+                        "broken_seq": 0,
+                        "reason": "corrupted external checkpoint sidecar file",
+                    }
             if external_checkpoint is not None:
                 checkpoints_to_check.append(external_checkpoint)
 
