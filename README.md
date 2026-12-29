@@ -14,6 +14,13 @@ AI agents are starting to act for us: they read email, open documents, call tool
 - An emergency kill switch can stop every agent at once.
 - It runs local-first with a local Ollama model.
 
+## Live demos
+
+- **Judge demo (static, GitHub Pages):** https://rautdeepak2025.github.io/safdo-shield-ai-agent/
+- **Live app (Render free instance):** https://safdo-shield-ai.onrender.com
+
+The live app runs the full control centre with synthetic data only. Click any role card on the login screen to sign in with one click. The free instance may take about a minute to wake on the first visit.
+
 ## Run it locally
 
 ```bash

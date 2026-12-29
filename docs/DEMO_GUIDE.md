@@ -4,6 +4,9 @@
 
 ## 1. For judges: no-install demo
 
+- **Judge demo (static, GitHub Pages):** https://rautdeepak2025.github.io/safdo-shield-ai-agent/
+- **Live app (Render free instance):** https://safdo-shield-ai.onrender.com — the full control centre with six one-click demo roles. The free instance may take about a minute to wake on the first visit.
+
 - **Link:** `{{PROTOTYPE_URL}}`
 - **Login:** none required / `{{PROTOTYPE_LOGIN_IF_ANY}}`
 - **Availability:** kept live until at least 29 January 2027 (semi-final announcement), and ideally until the end of the championship.
