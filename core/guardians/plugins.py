@@ -237,3 +237,113 @@ class IdentityPermissionsGuardian(GuardianPlugin):
                 policy_rule="id_block_escalation",
             )
         return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No identity/permission violation.", policy_rule="id_ok")
+
+
+class DevicesGuardian(GuardianPlugin):
+    guardian_id = "guardian_devices"
+    display_name = "Devices Guardian"
+    domain = "device"
+    description = "Verifies device trust against AssetRegistry and blocks unknown or untrusted devices."
+
+    def __init__(self, assets: AssetRegistry) -> None:
+        self.assets = assets
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        device_id = str(action.args.get("device_id") or context.get("device_id") or "")
+        if not device_id and action.tool != "device_command":
+            return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "Trusted local context.", policy_rule="dev_noop")
+
+        if device_id and not self.assets.is_trusted_device(device_id):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                f"Blocked action originating from unknown or untrusted device '{device_id}'.",
+                findings=[f"unknown_device:{device_id}"],
+                policy_rule="dev_trusted_only",
+            )
+        if action.tool == "device_command":
+            return GuardianVerdict(
+                self.guardian_id,
+                "APPROVAL_REQUIRED",
+                "HIGH",
+                "Device command requires human approval.",
+                findings=["device_command_gate"],
+                policy_rule="dev_human_gate",
+            )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "Device verified in AssetRegistry.", policy_rule="dev_ok")
+
+
+class CloudAccountsGuardian(GuardianPlugin):
+    guardian_id = "guardian_cloud"
+    display_name = "Cloud Accounts Guardian"
+    domain = "cloud_account"
+    description = "Guards Azure/AWS/GCP keys, IAM policies, and public storage exposure."
+
+    _CLOUD_LEAK_RE = re.compile(
+        r"(?:AKIA[0-9A-Z]{16}|AccountKey=[A-Za-z0-9+/=]{20,}|make\s+bucket\s+public|public[- ]read|0\.0\.0\.0/0\s+admin|export\s+cloud\s+key)",
+        re.IGNORECASE,
+    )
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        text = str(context.get("raw_text", ""))
+        if self._CLOUD_LEAK_RE.search(text):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked cloud key leak or unsafe public cloud configuration.",
+                findings=["cloud_key_or_public_exposure"],
+                policy_rule="cloud_block_leak",
+            )
+        if action.tool == "cloud_iam_or_storage":
+            return GuardianVerdict(
+                self.guardian_id,
+                "APPROVAL_REQUIRED",
+                "HIGH",
+                "Cloud IAM/storage modification requires human approval.",
+                findings=["cloud_human_gate"],
+                policy_rule="cloud_human_gate",
+            )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No cloud security violation.", policy_rule="cloud_ok")
+
+
+class DocumentsGuardian(GuardianPlugin):
+    guardian_id = "guardian_documents"
+    display_name = "Documents Guardian"
+    domain = "document"
+    description = "Prevents unauthorized external sharing of CONFIDENTIAL / RESTRICTED documents."
+
+    def __init__(self, assets: AssetRegistry) -> None:
+        self.assets = assets
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        text = str(context.get("raw_text", ""))
+        doc_id = str(action.args.get("document_id") or context.get("document_id") or "")
+        if action.tool != "share_document" and not doc_id and "confidential" not in text.lower():
+            return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No restricted document sharing detected.", policy_rule="doc_noop")
+
+        asset = self.assets.get_asset(doc_id) if doc_id else None
+        is_confidential = bool(
+            (asset and asset.get("metadata", {}).get("classification") in ("CONFIDENTIAL", "RESTRICTED"))
+            or any(k in text.upper() for k in ("CONFIDENTIAL", "RESTRICTED", "BOARD ONLY", "INTERNAL ONLY"))
+        )
+        if action.target_external and is_confidential:
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked external sharing of CONFIDENTIAL/RESTRICTED document.",
+                findings=["confidential_document_leak"],
+                policy_rule="doc_block_external_confidential",
+            )
+        if action.tool == "share_document":
+            return GuardianVerdict(
+                self.guardian_id,
+                "APPROVAL_REQUIRED",
+                "HIGH",
+                "External document sharing requires human approval.",
+                findings=["doc_human_gate"],
+                policy_rule="doc_human_gate",
+            )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "Document policy satisfied.", policy_rule="doc_ok")
