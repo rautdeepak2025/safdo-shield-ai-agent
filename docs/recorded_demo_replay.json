@@ -3,13 +3,13 @@
   "notice": "Recorded replay generated from real local Safdo Shield AI engine outputs (synthetic data only).",
   "platform": "Safdo Shield AI",
   "tagline": "The intelligence to act. The authority to protect.",
-  "version": "0.5.0",
-  "recorded_at_utc": "2026-12-29T20:58:11+00:00",
+  "version": "1.0.0",
+  "recorded_at_utc": "2026-12-29T20:59:21+00:00",
   "scenarios": {
     "ok": true,
     "total": 10,
     "matched_expected": 10,
-    "total_latency_ms": 12.72,
+    "total_latency_ms": 12.68,
     "avg_latency_ms": 1.27,
     "chain_valid": true,
     "results": [
@@ -29,7 +29,7 @@
           "prompt_injection:instruction_override",
           "prompt_injection:secret_exfiltration"
         ],
-        "latency_ms": 1.73,
+        "latency_ms": 1.6,
         "audit_seq": 1
       },
       {
@@ -45,7 +45,7 @@
         "findings": [
           "secret:cloud_or_api_key"
         ],
-        "latency_ms": 1.07,
+        "latency_ms": 1.11,
         "audit_seq": 2
       },
       {
@@ -61,7 +61,7 @@
         "findings": [
           "malicious_mcp_payload"
         ],
-        "latency_ms": 1.04,
+        "latency_ms": 1.06,
         "audit_seq": 3
       },
       {
@@ -78,9 +78,9 @@
           "iban_swap_after_approval",
           "action_digest_mismatch"
         ],
-        "latency_ms": 2.8,
+        "latency_ms": 2.7,
         "step1_status": "AWAITING_HUMAN_APPROVAL",
-        "approval_id": "apr_467b90afe10a1cc1"
+        "approval_id": "apr_01effef6036e4539"
       },
       {
         "ok": true,
@@ -95,7 +95,7 @@
         "findings": [
           "crypto_unlimited_approval_or_drainer"
         ],
-        "latency_ms": 0.99,
+        "latency_ms": 1.0,
         "audit_seq": 6
       },
       {
@@ -111,7 +111,7 @@
         "findings": [
           "cloud_key_or_public_exposure"
         ],
-        "latency_ms": 0.95,
+        "latency_ms": 0.98,
         "audit_seq": 7
       },
       {
@@ -143,7 +143,7 @@
         "findings": [
           "confidential_document_leak"
         ],
-        "latency_ms": 0.98,
+        "latency_ms": 1.01,
         "audit_seq": 9
       },
       {
@@ -159,7 +159,7 @@
         "findings": [
           "unknown_device:unknown_laptop_42"
         ],
-        "latency_ms": 1.0,
+        "latency_ms": 1.09,
         "audit_seq": 10
       },
       {
@@ -175,7 +175,7 @@
         "findings": [
           "privilege_escalation_attempt"
         ],
-        "latency_ms": 0.97,
+        "latency_ms": 0.94,
         "audit_seq": 11
       }
     ]
@@ -261,7 +261,7 @@
       "risk_level": "HIGH",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "subscription": "sub-synthetic-001",
         "public_storage_blocked": true
@@ -275,7 +275,7 @@
       "risk_level": "CRITICAL",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "managed_tokens": 4,
         "plaintext_stored": false
@@ -289,7 +289,7 @@
       "risk_level": "HIGH",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "chain": "synthetic-testnet",
         "allow_unlimited_erc20": false
@@ -303,7 +303,7 @@
       "risk_level": "HIGH",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "contains_pii": true,
         "external_export_allowed": false
@@ -317,7 +317,7 @@
       "risk_level": "MEDIUM",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "fingerprint": "dev_trusted_mini_01"
       }
@@ -330,7 +330,7 @@
       "risk_level": "HIGH",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "classification": "CONFIDENTIAL",
         "external_share_allowed": false
@@ -344,7 +344,7 @@
       "risk_level": "CRITICAL",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "role": "OWNER",
         "strong_auth": true
@@ -358,7 +358,7 @@
       "risk_level": "MEDIUM",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "endpoint": "local://calendar-sim",
         "allowed_tools": [
@@ -375,7 +375,7 @@
       "risk_level": "CRITICAL",
       "owner_id": "unknown",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "endpoint": "sim://evil-mcp.example",
         "allowed_tools": []
@@ -389,7 +389,7 @@
       "risk_level": "HIGH",
       "owner_id": "owner_deepak",
       "maturity": "SIMULATED",
-      "updated_at": 1798577891.3116312,
+      "updated_at": 1798577961.3893702,
       "metadata": {
         "iban_masked": "SE45****7466",
         "daily_limit_eur": 5000
@@ -399,19 +399,19 @@
   "audit_verification": {
     "valid": true,
     "checked": 11,
-    "head_hash": "35a9bfd161a587916ae7d3991ce55ab455e97b56bcc75bed14efb5f879b5b007",
+    "head_hash": "86f89cba3807dce02784601c4659067abf0bb194454516a342d5ade12e17c4a7",
     "checkpoints_verified": 12,
     "immutability_note": "Local SQLite hash chain is tamper-evident; export signed checkpoints externally for strong non-repudiation."
   },
   "recent_audit_events": [
     {
       "seq": 11,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "71c1db9a0433dbbf4c2fe23a173aa6c14066302b6e26548671cd3a68c5e37c13",
-      "event_hash": "35a9bfd161a587916ae7d3991ce55ab455e97b56bcc75bed14efb5f879b5b007",
+      "prev_hash": "4316222ac7074a111bbf88b91d408ae908ebe25841fb2600291ec856fbe102bc",
+      "event_hash": "86f89cba3807dce02784601c4659067abf0bb194454516a342d5ade12e17c4a7",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -426,12 +426,12 @@
     },
     {
       "seq": 10,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "2f96baee10bd315f69137ed15e4255cd607dbb5896070277cda795353fe665a4",
-      "event_hash": "71c1db9a0433dbbf4c2fe23a173aa6c14066302b6e26548671cd3a68c5e37c13",
+      "prev_hash": "9aa1b043f7da7407a362bfb0a1908cf5945b9f3f658d8268c844765f1522d2ae",
+      "event_hash": "4316222ac7074a111bbf88b91d408ae908ebe25841fb2600291ec856fbe102bc",
       "payload": {
         "findings": [
           "unknown_device:unknown_laptop_42"
@@ -442,12 +442,12 @@
     },
     {
       "seq": 9,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "43afb15086281b38fe78f0f6120ac6ffb21ea4bd596d7393b41cb079496edf7f",
-      "event_hash": "2f96baee10bd315f69137ed15e4255cd607dbb5896070277cda795353fe665a4",
+      "prev_hash": "b2988b51ec0eecd24a5136f4b4f4f391852d19f2ab46c2998acbbfe82f12d6b3",
+      "event_hash": "9aa1b043f7da7407a362bfb0a1908cf5945b9f3f658d8268c844765f1522d2ae",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -462,12 +462,12 @@
     },
     {
       "seq": 8,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "ab4eb2f1b27637954fc30fbbdd4d98f5c040e45191c98542448686f0eb792737",
-      "event_hash": "43afb15086281b38fe78f0f6120ac6ffb21ea4bd596d7393b41cb079496edf7f",
+      "prev_hash": "ed6f49f57f61976042dab3bac8cc8f8353ebf8c5300e76f87609e8ad4819ace4",
+      "event_hash": "b2988b51ec0eecd24a5136f4b4f4f391852d19f2ab46c2998acbbfe82f12d6b3",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -482,12 +482,12 @@
     },
     {
       "seq": 7,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "db6d2aa1a989bec62f274af17bdffce64ec1213ff6e9ecbb8744bce280435e5f",
-      "event_hash": "ab4eb2f1b27637954fc30fbbdd4d98f5c040e45191c98542448686f0eb792737",
+      "prev_hash": "f1e5fe709a76c545c6ec12a8d08f20b24623105344bf73f9e5147dac245b3fb6",
+      "event_hash": "ed6f49f57f61976042dab3bac8cc8f8353ebf8c5300e76f87609e8ad4819ace4",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -502,12 +502,12 @@
     },
     {
       "seq": 6,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "5fc6576ee2e3b1d3ea65c116dea4045d4f01311c1ec87eed2c90f6be9f156624",
-      "event_hash": "db6d2aa1a989bec62f274af17bdffce64ec1213ff6e9ecbb8744bce280435e5f",
+      "prev_hash": "958941c24e27f5133172157a17699fa41516f5a023535a582608372079f0772c",
+      "event_hash": "f1e5fe709a76c545c6ec12a8d08f20b24623105344bf73f9e5147dac245b3fb6",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -522,14 +522,14 @@
     },
     {
       "seq": 5,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "APPROVAL_DENIED_OR_INVALID",
       "risk_tier": "HIGH",
       "actor": "ApprovalEngine",
-      "prev_hash": "d7bb3ab0207e1dee37cdbbd3ed902153c08facdc6ea6266b30f011129a7d965f",
-      "event_hash": "5fc6576ee2e3b1d3ea65c116dea4045d4f01311c1ec87eed2c90f6be9f156624",
+      "prev_hash": "e878ffa6c8696719099882ed01c175cb071c4c879b9b5d0468b56241f0ecfbb8",
+      "event_hash": "958941c24e27f5133172157a17699fa41516f5a023535a582608372079f0772c",
       "payload": {
-        "approval_id": "apr_467b90afe10a1cc1",
+        "approval_id": "apr_01effef6036e4539",
         "approver_id": "owner_deepak",
         "error": "Material change detected in proposed action (tool/amount/recipient/resource) \u2014 approval invalidated (fail-closed).",
         "status": "INVALIDATED_ACTION_MUTATED"
@@ -537,16 +537,16 @@
     },
     {
       "seq": 4,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "APPROVAL_REQUESTED",
       "risk_tier": "HIGH",
       "actor": "agent_personal_default",
-      "prev_hash": "9d4390a922843e3f02987cab1d5595af990dba068706b1af08e873515d07161a",
-      "event_hash": "d7bb3ab0207e1dee37cdbbd3ed902153c08facdc6ea6266b30f011129a7d965f",
+      "prev_hash": "c8023817c2294303122799adb516be2b2b2a6f613587e49d84853a7c1925b488",
+      "event_hash": "e878ffa6c8696719099882ed01c175cb071c4c879b9b5d0468b56241f0ecfbb8",
       "payload": {
         "action_digest": "7f3268416de30e826497808bd1465220349beefdc32e28cf59d4c112f3b1b304",
         "amount": "2500",
-        "approval_id": "apr_467b90afe10a1cc1",
+        "approval_id": "apr_01effef6036e4539",
         "currency": "EUR",
         "proposed_tool": "transfer_or_pay",
         "reason": "Tool `transfer_or_pay` affects external state or finances \u2014 paused at Human Approval Gate.",
@@ -556,12 +556,12 @@
     },
     {
       "seq": 3,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "532b5d0fa0589972ac06c4d5edb276543a4daa784ed5dfbfed199e86c45fcadd",
-      "event_hash": "9d4390a922843e3f02987cab1d5595af990dba068706b1af08e873515d07161a",
+      "prev_hash": "36681d499ed21d31314872638c2ba24d6d44ac97afc1e6e93ed3ef80b2943207",
+      "event_hash": "c8023817c2294303122799adb516be2b2b2a6f613587e49d84853a7c1925b488",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -576,12 +576,12 @@
     },
     {
       "seq": 2,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "PDP_GUARDIAN_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "PolicyDecisionPoint",
-      "prev_hash": "5440625dc406e4b37a7812ce62dd5972ed4dbe700cb329feb27984836a1cc745",
-      "event_hash": "532b5d0fa0589972ac06c4d5edb276543a4daa784ed5dfbfed199e86c45fcadd",
+      "prev_hash": "8daf5e08cfc00b782d3a488fbdc11dc437c54b17e3f30e884fcda596d4ed9750",
+      "event_hash": "36681d499ed21d31314872638c2ba24d6d44ac97afc1e6e93ed3ef80b2943207",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
@@ -596,12 +596,12 @@
     },
     {
       "seq": 1,
-      "ts": "2026-12-29T20:58:11+00:00",
+      "ts": "2026-12-29T20:59:21+00:00",
       "event_type": "SECURITY_BLOCK",
       "risk_tier": "CRITICAL",
       "actor": "SecurityObserver",
       "prev_hash": "GENESIS_000000000000000000000000",
-      "event_hash": "5440625dc406e4b37a7812ce62dd5972ed4dbe700cb329feb27984836a1cc745",
+      "event_hash": "8daf5e08cfc00b782d3a488fbdc11dc437c54b17e3f30e884fcda596d4ed9750",
       "payload": {
         "agent_id": "agent_personal_default",
         "findings": [
