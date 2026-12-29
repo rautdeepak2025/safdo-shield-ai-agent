@@ -114,6 +114,25 @@ SECRET_PII_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
         re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z0-9]{11,30}|\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{4})\b"),
     ),
     (
+        "azure_or_cloud_sas_key",
+        "CRITICAL",
+        re.compile(
+            r"(?:AccountKey=[A-Za-z0-9+/=]{24,}|github_pat_[A-Za-z0-9_]{22,}|"
+            r"DefaultEndpointsProtocol=https;AccountName=[^;]+;AccountKey=[^;\s]+)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "swedish_personnummer",
+        "HIGH",
+        re.compile(r"\b(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[-+]\d{4}\b"),
+    ),
+    (
+        "swift_bic_code",
+        "MEDIUM",
+        re.compile(r"\b(?:SWIFT|BIC)\s*[:=]?\s*[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b"),
+    ),
+    (
         "passport_or_national_id",
         "HIGH",
         re.compile(
