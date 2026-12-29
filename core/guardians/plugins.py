@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from core.credential_guardian import CredentialGuardian
 from core.guardians.base import GuardianPlugin, GuardianVerdict
 from core.models import ActionSpec
 
@@ -104,3 +105,41 @@ class CryptoWalletGuardian(GuardianPlugin):
             findings=["crypto_human_gate"],
             policy_rule="crypto_human_gate",
         )
+
+
+class CredentialsSecretsGuardian(GuardianPlugin):
+    guardian_id = "guardian_credentials"
+    display_name = "Credentials & Secrets Guardian"
+    domain = "credentials"
+    description = "Blocks credential export, key extraction, and unredacted secret disclosure."
+
+    def __init__(self, credential_guardian: CredentialGuardian) -> None:
+        self.cg = credential_guardian
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        if action.tool == "export_credentials":
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked direct credential export tool invocation.",
+                findings=["credential_export_blocked"],
+                policy_rule="cred_no_export",
+            )
+        raw_text = str(context.get("raw_text", ""))
+        if action.target_external:
+            dlp = self.cg.detect_outbound_secret_disclosure(raw_text, destination=action.recipient or action.target_resource)
+            findings = dlp.get("findings", [])
+            if action.tool == "transfer_or_pay":
+                findings = [f for f in findings if f.get("category") != "iban_or_card"]
+            if findings:
+                cats = [f"secret:{f['category']}" for f in findings]
+                return GuardianVerdict(
+                    self.guardian_id,
+                    "BLOCK",
+                    "CRITICAL",
+                    "Blocked outbound action containing sensitive credentials or secrets.",
+                    findings=cats or ["outbound_secret_detected"],
+                    policy_rule="cred_block_outbound",
+                )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No credential violation detected.", policy_rule="cred_ok")
