@@ -3,6 +3,12 @@
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
 Every capability is labeled honestly as `IMPLEMENTED AND TESTED`, `IMPLEMENTED BUT NOT FULLY VALIDATED`, `SIMULATED`, or `PLANNED`.
 
+## [v1.0.0] — 2026-12-29 — Submission Candidate [AI-assisted]
+### Integrated
+- **Complete Competition Documentation & Pitch Pack** (\`docs/\`, \`docs/diagrams/\`, \`docs/deck/\`): Integrated 16 competition docs, 8 Mermaid/SVG/PNG architecture diagrams, demo script, 10-scenario matrix, submission checklist, and rebuilt 14-slide PowerPoint pitch deck (\`IMPLEMENTED AND TESTED\`).
+- **Real Measured Validation Metrics Filled**: Populated test counts (29/29 passing), red-team paraphrase injection block rate (44/45 = 97.8%, 0/12 benign FP), 10/10 synthetic scenarios, latency, and static security scan results directly from live local runs; left market/pricing/video/URL placeholders intentionally untouched for founder completion.
+- **Founder Profile & Achievements**: Added verified 15+ years banking/DevOps/security background, 2025 Polkadot & Meta Horizon hackathon projects, and clearly labeled founder-stated Taj Vivanta (IHCL) brand ambassador recognition with evidence-readiness checklist note.
+
 ## [v0.5.0] — 2026-12-29 — Judge Demo (Recorded Replay) & Rebrand [AI-assisted]
 ### Added / Changed
 - **Zero-Install Static Judge Demo** (\`docs/index.html\`, \`docs/recorded_demo_replay.json\`): Client-side interactive replay of all 10 scenarios generated directly from real local Safdo Shield AI engine outputs, clearly labeled as a recorded replay (\`IMPLEMENTED AND TESTED\`, connectors \`SIMULATED\`).
