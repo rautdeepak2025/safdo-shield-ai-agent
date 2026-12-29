@@ -12,6 +12,8 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=safdo:safdo . .
+# The app creates its synthetic demo database and signing key in /app at startup.
+RUN chown safdo:safdo /app
 USER safdo
 
 EXPOSE 7860
