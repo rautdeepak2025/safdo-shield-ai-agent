@@ -3,6 +3,12 @@
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
 Every capability is labeled honestly as `IMPLEMENTED AND TESTED`, `IMPLEMENTED BUT NOT FULLY VALIDATED`, `SIMULATED`, or `PLANNED`.
 
+## [v0.5.0] — 2026-12-29 — Judge Demo (Recorded Replay) & Rebrand [AI-assisted]
+### Added / Changed
+- **Zero-Install Static Judge Demo** (\`docs/index.html\`, \`docs/recorded_demo_replay.json\`): Client-side interactive replay of all 10 scenarios generated directly from real local Safdo Shield AI engine outputs, clearly labeled as a recorded replay (\`IMPLEMENTED AND TESTED\`, connectors \`SIMULATED\`).
+- **Centralized Rebrand to Safdo Shield AI** (\`core/branding.py\`, \`docs/pitch_deck.html\`, \`pitch_deck.html\`): Unified public branding to **Safdo Shield AI — Agentic Security & Trust Guardian** (*"The intelligence to act. The authority to protect."*) (\`IMPLEMENTED AND TESTED\`).
+- **Honest Deck Claims Fix**: Removed legacy \`20/20\` and missing video promises; replaced with real measured 44/45 (97.8%) red-team benchmark with 0/12 benign false positives (\`IMPLEMENTED AND TESTED\`).
+
 ## [v0.4.0] — 2026-12-29 — Control Centre UI, 10 Scenarios & Free Host-Ready Pack [AI-assisted]
 ### Added
 - **12-View Control Centre Web UI** (\`core/ui_template.py\`, \`app.py\`): Overview, Live Agent Activity, Risk Queue, Approvals, Asset Registry, Guardians, Policies, Audit Ledger & Checkpoints, Incidents, Red-Team Results, Kill Switch, and Settings (\`IMPLEMENTED AND TESTED\`).
