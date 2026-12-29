@@ -1,6 +1,6 @@
-# PRODUCT VISION — SAFDO AEGIS ONE
+# PRODUCT VISION — Safdo Shield AI
 
-**Working Product Name:** **SAFDO AEGIS ONE** — *Sovereign AI Security & Trust Platform (Powered by the Safdo Shield Engine)*  
+**Working Product Name:** **Safdo Shield AI** — *Sovereign AI Security & Trust Platform (Powered by the Safdo Shield Engine)*  
 **Tagline:** *"The intelligence to act. The authority to protect."*  
 **Project Owner:** Deepak Raut (`rautdeepak2025@gmail.com`)  
 **Competition:** Dubai Chamber of Digital Economy — *Create AI Agents Championship*  
@@ -12,7 +12,7 @@ Build an independent, local-first security and trust layer that protects individ
 
 ## 2. Core Engineering Axiom
 **The LLM must NEVER be the ultimate security authority.**  
-Every AI planner can hallucinate, misunderstand intent, or be manipulated by hidden text inside an incoming email, invoice, PDF, web page, or MCP tool description. Therefore, **SAFDO AEGIS ONE** enforces an architecturally separate, deterministic **Security Control Plane** outside the LLM prompt window.
+Every AI planner can hallucinate, misunderstand intent, or be manipulated by hidden text inside an incoming email, invoice, PDF, web page, or MCP tool description. Therefore, **Safdo Shield AI** enforces an architecturally separate, deterministic **Security Control Plane** outside the LLM prompt window.
 
 ## 3. Complete Protected AI Lifecycle
 1. **Receive information** (emails, invoices, documents, prompts, tool manifests, transaction intents).

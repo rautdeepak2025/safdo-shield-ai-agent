@@ -1,4 +1,4 @@
-# SECURITY MODEL — SAFDO AEGIS ONE
+# SECURITY MODEL — Safdo Shield AI
 
 **Version:** `0.2.0-session2`  
 **Owner:** Deepak Raut  
