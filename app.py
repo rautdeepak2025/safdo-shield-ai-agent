@@ -9,16 +9,18 @@ from __future__ import annotations
 import os
 import time
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from agent_core import SovereignPulseAgent
-from core.auth import require_local_token
+from core import demo_sessions, rbac
+from core.auth import verify_api_token
 from core.branding import PLATFORM_NAME, PLATFORM_SUBTITLE, PLATFORM_TAGLINE, PLATFORM_VERSION
 from core.demo_scenarios import list_scenarios, run_all_scenarios, run_scenario
 from core.injection_detector import PromptInjectionDetector
@@ -54,6 +56,100 @@ def _enforce_demo_rate_limit(request: Request) -> None:
         )
     window.append(now)
     _RATE_BUCKETS[ip] = window
+
+
+@dataclass
+class Principal:
+    """Who is calling a protected endpoint: the local API token or a demo session role."""
+
+    kind: str  # "token" or "session"
+    role: str
+    user_id: str
+
+    @property
+    def full_access(self) -> bool:
+        return self.kind == "token"
+
+
+def _session_token_from(request: Request) -> str | None:
+    header = request.headers.get(demo_sessions.SESSION_HEADER)
+    if header:
+        return header.strip()
+    return request.cookies.get(demo_sessions.SESSION_COOKIE)
+
+
+def get_principal(request: Request) -> Principal | None:
+    """Resolve the caller. The X-Safdo-Token path keeps working exactly as before."""
+    if verify_api_token(
+        x_safdo_token=request.headers.get("X-Safdo-Token"),
+        authorization=request.headers.get("Authorization"),
+    ):
+        return Principal(kind="token", role="owner", user_id="local_api_token")
+    if DEMO_MODE:
+        claims = demo_sessions.verify_session(_session_token_from(request))
+        if claims:
+            return Principal(kind="session", role=str(claims["role"]), user_id=str(claims.get("sub", "")))
+    return None
+
+
+def require_principal(request: Request) -> Principal:
+    principal = get_principal(request)
+    if principal is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unauthorized: valid X-Safdo-Token, Bearer token or demo session required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return principal
+
+
+def _deny(principal: Principal, action: str, reason: str) -> None:
+    agent.ledger.append(
+        "RBAC_ACCESS_DENIED",
+        "HIGH",
+        principal.user_id,
+        {"role": principal.role, "action": action, "reason": reason},
+    )
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Role '{rbac.role_label(principal.role)}' is not allowed to {reason}.")
+
+
+def authorize(principal: Principal, permission: str, action: str) -> None:
+    """Server-side RBAC check for demo sessions. The API token keeps full local rights."""
+    if principal.full_access:
+        return
+    if not rbac.has_permission(principal.role, permission):
+        _deny(principal, action, action.replace("_", " "))
+
+
+def _require_demo_mode() -> None:
+    if not DEMO_MODE:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+
+def _session_payload(role: str) -> dict[str, Any]:
+    return {
+        "role": role,
+        "label": rbac.role_label(role),
+        "user_id": rbac.ROLES[role]["user_id"],
+        "permissions": rbac.permissions_for(role),
+        "views": rbac.views_for(role),
+        "expires_in": demo_sessions.SESSION_TTL_SECONDS,
+    }
+
+
+def _set_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        demo_sessions.SESSION_COOKIE,
+        token,
+        max_age=demo_sessions.SESSION_TTL_SECONDS,
+        httponly=True,
+        samesite="strict",
+        path="/",
+    )
+
+
+class DemoLoginRequest(BaseModel):
+    role: str
 
 
 class TaskRequest(BaseModel):
@@ -158,18 +254,20 @@ def api_list_scenarios() -> JSONResponse:
 def api_run_scenario(
     req: ScenarioRunRequest,
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
     return JSONResponse(run_scenario(agent, req.scenario_id))
 
 
 @app.post("/api/scenarios/run-all")
 def api_run_all_scenarios(
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
     return JSONResponse(run_all_scenarios(agent))
 
 
@@ -177,9 +275,10 @@ def api_run_all_scenarios(
 def api_run(
     req: TaskRequest,
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_TASK, "run_tasks")
     result = agent.run_task(
         req.user_goal,
         req.untrusted_context,
@@ -195,9 +294,20 @@ def api_run(
 def api_approve(
     req: ApprovalRequest,
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    if not principal.full_access:
+        ticket = agent.approvals.get_ticket(req.approval_id)
+        tier = str(ticket.get("risk_tier")) if ticket else None
+        needed = rbac.approval_permission_for_tier(tier) if ticket else rbac.PERM_APPROVE_LOW_MEDIUM
+        if ticket is None and not (
+            rbac.has_permission(principal.role, rbac.PERM_APPROVE_LOW_MEDIUM)
+            or rbac.has_permission(principal.role, rbac.PERM_APPROVE_CRITICAL)
+        ):
+            _deny(principal, "decide_approval", "decide approvals")
+        if ticket is not None:
+            authorize(principal, needed, "approve_critical_actions" if needed == rbac.PERM_APPROVE_CRITICAL else "decide_approvals")
     reval_spec: ActionSpec | None = None
     if any(x is not None for x in (req.revalidation_recipient, req.revalidation_amount, req.revalidation_tool)):
         ticket = agent.approvals.get_ticket(req.approval_id)
@@ -230,9 +340,10 @@ def api_approve(
 def api_ks_suspend(
     req: KillSwitchSuspendRequest,
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_KILL_SUSPEND, "suspend_the_kill_switch")
     res = agent.kill_switch.suspend(req.agent_id, req.reason, actor=req.actor)
     agent.ledger.append("KILL_SWITCH_SUSPENDED", "CRITICAL", req.actor, res)
     return JSONResponse(res)
@@ -242,9 +353,10 @@ def api_ks_suspend(
 def api_ks_resume(
     req: KillSwitchResumeRequest,
     request: Request,
-    _auth: str = Depends(require_local_token),
+    principal: Principal = Depends(require_principal),
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_KILL_RESUME, "resume_the_kill_switch")
     res = agent.kill_switch.resume(req.agent_id, actor=req.actor, owner_pin=req.owner_pin)
     agent.ledger.append("KILL_SWITCH_RESUME_ATTEMPT", "HIGH" if res.get("ok") else "CRITICAL", req.actor, res)
     return JSONResponse(res)
@@ -285,6 +397,82 @@ def api_audit() -> JSONResponse:
             "events": agent.ledger.list_recent(30),
             "verification": agent.ledger.verify_chain(),
             "pending_approvals": agent.approvals.list_tickets(status="PENDING_OWNER_APPROVAL", limit=20),
+        }
+    )
+
+
+@app.get("/api/auth/demo-users")
+def api_demo_users() -> JSONResponse:
+    _require_demo_mode()
+    return JSONResponse({"demo_users_notice": "Demo users, synthetic only", "users": rbac.demo_users()})
+
+
+@app.post("/api/auth/demo-login")
+def api_demo_login(req: DemoLoginRequest) -> JSONResponse:
+    _require_demo_mode()
+    role = req.role.strip()
+    if not rbac.is_known_role(role):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unknown demo role.")
+    token = demo_sessions.issue_session(role)
+    agent.ledger.append("DEMO_LOGIN", "LOW", rbac.ROLES[role]["user_id"], {"role": role, "synthetic": True})
+    response = JSONResponse(_session_payload(role))
+    _set_session_cookie(response, token)
+    return response
+
+
+@app.post("/api/auth/switch-role")
+def api_switch_role(req: DemoLoginRequest, request: Request) -> JSONResponse:
+    _require_demo_mode()
+    role = req.role.strip()
+    if not rbac.is_known_role(role):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unknown demo role.")
+    previous = demo_sessions.verify_session(_session_token_from(request))
+    token = demo_sessions.issue_session(role)
+    agent.ledger.append(
+        "DEMO_ROLE_SWITCH",
+        "LOW",
+        rbac.ROLES[role]["user_id"],
+        {"from_role": previous["role"] if previous else None, "to_role": role, "synthetic": True},
+    )
+    response = JSONResponse(_session_payload(role))
+    _set_session_cookie(response, token)
+    return response
+
+
+@app.get("/api/auth/session")
+def api_session(request: Request) -> JSONResponse:
+    """Report the current demo session, or an anonymous marker (200) so the UI can show the login screen."""
+    _require_demo_mode()
+    claims = demo_sessions.verify_session(_session_token_from(request))
+    if not claims:
+        return JSONResponse({"role": None, "authenticated": False})
+    payload = _session_payload(str(claims["role"]))
+    payload["authenticated"] = True
+    return JSONResponse(payload)
+
+
+@app.post("/api/auth/logout")
+def api_logout(request: Request) -> JSONResponse:
+    _require_demo_mode()
+    claims = demo_sessions.verify_session(_session_token_from(request))
+    if claims:
+        agent.ledger.append("DEMO_LOGOUT", "LOW", str(claims.get("sub", "")), {"role": claims["role"], "synthetic": True})
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(demo_sessions.SESSION_COOKIE, path="/")
+    return response
+
+
+@app.get("/api/audit/export")
+def api_audit_export(principal: Principal = Depends(require_principal)) -> JSONResponse:
+    authorize(principal, rbac.PERM_EXPORT_EVIDENCE, "export_evidence")
+    agent.ledger.append("EVIDENCE_EXPORTED", "LOW", principal.user_id, {"role": principal.role, "via": principal.kind})
+    return JSONResponse(
+        {
+            "platform": PLATFORM_NAME,
+            "exported_by_role": principal.role,
+            "synthetic_data_only": True,
+            "verification": agent.ledger.verify_chain(),
+            "events": agent.ledger.list_recent(500),
         }
     )
 
