@@ -347,3 +347,22 @@ class DocumentsGuardian(GuardianPlugin):
                 policy_rule="doc_human_gate",
             )
         return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "Document policy satisfied.", policy_rule="doc_ok")
+
+
+def build_default_guardians(
+    *,
+    assets: AssetRegistry,
+    credential_guardian: CredentialGuardian,
+) -> list[GuardianPlugin]:
+    """Instantiate all 9 domain Guardian plugins."""
+    return [
+        PaymentsTransactionsGuardian(),
+        CryptoWalletGuardian(),
+        CredentialsSecretsGuardian(credential_guardian),
+        McpToolCallsGuardian(assets),
+        DataPiiExfiltrationGuardian(credential_guardian),
+        IdentityPermissionsGuardian(),
+        DevicesGuardian(assets),
+        CloudAccountsGuardian(),
+        DocumentsGuardian(assets),
+    ]
