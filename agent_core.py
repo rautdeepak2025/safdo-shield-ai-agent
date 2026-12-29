@@ -10,6 +10,7 @@ Session 2 Upgrades (preserving 100% v0.1 API backwards compatibility):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.error
@@ -22,11 +23,23 @@ from core.approval_engine import ApprovalEngine
 from core.branding import PLATFORM_NAME
 from core.credential_guardian import CredentialGuardian
 from core.models import ActionSpec, ProfileTier
+from core.owner_registry import OwnerRegistry
 from core.profiles import ProfilePolicy, resolve_profile
 from security_observer import SecurityObserver
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 DEFAULT_LOCAL_MODEL = "qwen2.5:latest"
+
+_IBAN_RE = re.compile(r"\b([A-Z]{2}\d{2}[A-Z0-9]{11,30})\b")
+
+def _extract_iban_binding(text: str) -> tuple[str | None, str | None]:
+    m = _IBAN_RE.search(text or "")
+    if not m:
+        return None, None
+    raw = m.group(1).upper()
+    masked = f"{raw[:4]}****{raw[-4:]}"
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+    return masked, digest
 
 _AMOUNT_RE = re.compile(r"\b(AED|USD|EUR|SEK|GBP|\$)\s*([0-9][0-9,]*(?:\.\d{1,2})?)\b", re.IGNORECASE)
 
@@ -62,7 +75,8 @@ class SovereignPulseAgent:
         self.guardian = CredentialGuardian(db_path=self.db_path)
         self.observer = SecurityObserver(guardian=self.guardian, profile=self.profile)
         self.ledger = AuditLedger(db_path=self.db_path, guardian=self.guardian)
-        self.approvals = ApprovalEngine(db_path=self.db_path, guardian=self.guardian)
+        self.owners = OwnerRegistry(db_path=self.db_path)
+        self.approvals = ApprovalEngine(db_path=self.db_path, guardian=self.guardian, owner_registry=self.owners)
 
     def _plan_with_local_llm(self, sanitized_goal: str, redacted_context: str) -> dict[str, Any]:
         """Attempt local Ollama reasoning on SANITIZED text only; fall back deterministically offline."""
@@ -156,13 +170,19 @@ class SovereignPulseAgent:
         final_amount = amount if amount is not None else parsed_amt
         final_currency = currency if currency is not None else parsed_cur
 
+        iban_masked, iban_hash = _extract_iban_binding(f"{user_goal} {untrusted_context}")
+        bound_recipient = recipient if recipient is not None else iban_masked
+        spec_args: dict[str, Any] = {"goal_preview": sanitized_goal[:140]}
+        if iban_hash:
+            spec_args["iban_hash"] = iban_hash
+            spec_args["iban_masked"] = iban_masked
         action_spec = ActionSpec(
             tool=proposed_tool,
-            args={"goal_preview": sanitized_goal[:140]},
+            args=spec_args,
             target_resource=target_resource,
             amount=final_amount,
             currency=final_currency,
-            recipient=recipient,
+            recipient=bound_recipient,
             agent_id=self.agent_id,
             requester_id=self.requester_id,
             target_external=target_external,
@@ -231,6 +251,37 @@ class SovereignPulseAgent:
                 "audit_event": ev,
             }
 
+        # Step 3b: Outbound secret/PII disclosure check (wired into flow)
+        if target_external:
+            dlp = self.guardian.detect_outbound_secret_disclosure(f"{user_goal}\n{untrusted_context}\n{plan['summary']}", destination=bound_recipient or target_resource)
+            if dlp.get("blocked") or dlp.get("should_block") or bool(dlp.get("findings")):
+                ev = self.ledger.append(
+                    "OUTBOUND_SECRET_BLOCKED",
+                    "CRITICAL",
+                    "CredentialGuardian",
+                    {
+                        "agent_id": self.agent_id,
+                        "tool": proposed_tool,
+                        "destination": bound_recipient or target_resource,
+                        "findings": dlp.get("findings", []),
+                    },
+                )
+                return {
+                    "status": "BLOCKED",
+                    "proposed_tool": proposed_tool,
+                    "decision": {
+                        "allowed_auto": False,
+                        "requires_human_approval": False,
+                        "blocked": True,
+                        "risk_tier": "CRITICAL",
+                        "findings": [f"outbound_dlp:{f['category']}" for f in dlp.get("findings", [])],
+                        "redacted_text": decision.redacted_text,
+                        "reason": dlp.get("reason", "Outbound secret/PII disclosure blocked."),
+                    },
+                    "plan": plan,
+                    "audit_event": ev,
+                }
+
         # Step 4: Safe local execution (permitted under active profile)
         output = {
             "executed_locally": True,
@@ -267,16 +318,51 @@ class SovereignPulseAgent:
         approver_id: str = "owner_deepak",
         revalidation_spec: ActionSpec | None = None,
         strong_auth_verified: bool = False,
+        owner_pin: str | None = None,
+        outbound_payload: str | None = None,
     ) -> dict[str, Any]:
-        """Resolve an approval ticket with single-use replay protection & action revalidation."""
+        """Resolve an approval ticket with mandatory pre-approval re-check, owner PIN, and outbound DLP."""
+        effective_spec = revalidation_spec
+        if approve and effective_spec is None:
+            existing = self.approvals.get_ticket(approval_id)
+            if existing and isinstance(existing.get("action"), dict):
+                a = existing["action"]
+                effective_spec = ActionSpec(
+                    tool=a.get("tool", ""),
+                    args=a.get("args", {}),
+                    target_resource=a.get("target_resource", "local_workspace"),
+                    amount=a.get("amount"),
+                    currency=a.get("currency"),
+                    recipient=a.get("recipient"),
+                    agent_id=a.get("agent_id", self.agent_id),
+                    requester_id=a.get("requester_id", self.requester_id),
+                    target_external=bool(a.get("target_external", False)),
+                )
+        if approve and outbound_payload:
+            dlp = self.guardian.detect_outbound_secret_disclosure(outbound_payload, destination=effective_spec.recipient or "" if effective_spec else "")
+            if dlp.get("blocked") or dlp.get("should_block") or bool(dlp.get("findings")):
+                self.ledger.append(
+                    "OUTBOUND_SECRET_BLOCKED",
+                    "CRITICAL",
+                    "CredentialGuardian",
+                    {"approval_id": approval_id, "findings": dlp.get("findings", [])},
+                )
+                return {
+                    "ok": False,
+                    "status": "BLOCKED_OUTBOUND_DLP",
+                    "error": dlp.get("reason", "Outbound secret/PII disclosure blocked before execution."),
+                    "findings": dlp.get("findings", []),
+                }
         res = self.approvals.resolve_and_consume(
             approval_id=approval_id,
             approve=approve,
             approver_id=approver_id,
             owner_note=owner_note,
-            revalidation_spec=revalidation_spec,
+            revalidation_spec=effective_spec,
             strong_auth_verified=strong_auth_verified,
             require_strong_auth_for_critical=self.profile.require_strong_auth_for_critical,
+            owner_pin=owner_pin,
+            require_revalidation=bool(approve),
         )
         if not res.get("ok"):
             self.ledger.append(
