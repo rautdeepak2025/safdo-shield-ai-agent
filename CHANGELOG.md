@@ -3,6 +3,12 @@
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
 Every capability is labeled honestly as `IMPLEMENTED AND TESTED`, `IMPLEMENTED BUT NOT FULLY VALIDATED`, `SIMULATED`, or `PLANNED`.
 
+## [v0.4.0] — 2026-12-29 — Control Centre UI, 10 Scenarios & Free Host-Ready Pack [AI-assisted]
+### Added
+- **12-View Control Centre Web UI** (\`core/ui_template.py\`, \`app.py\`): Overview, Live Agent Activity, Risk Queue, Approvals, Asset Registry, Guardians, Policies, Audit Ledger & Checkpoints, Incidents, Red-Team Results, Kill Switch, and Settings (\`IMPLEMENTED AND TESTED\`).
+- **10 Runnable Synthetic Demo Scenarios & Scripted Runner** (\`core/demo_scenarios.py\`, \`scripts/run_demo_scenarios.py\`): End-to-end synthetic scenarios covering injected invoice, credential exfiltration, malicious MCP, post-approval IBAN swap, crypto drainer, cloud key leak, CEO impersonation payment, confidential document leak, unknown device, and privilege escalation (\`IMPLEMENTED AND TESTED\`, connectors \`SIMULATED\`).
+- **DEMO_MODE & Free Host-Ready Pack** (\`Dockerfile\`, \`.dockerignore\`, \`Procfile\`, \`docs/DEPLOY.md\`): Per-IP rate limiting, synthetic data seeding, and free-only deployment guide (localhost, GitHub Pages, Hugging Face Spaces free Docker CPU, Render free fallback) (\`IMPLEMENTED AND TESTED\`).
+
 ## [v0.3.0] — 2026-12-29 — Guardian Plugin Architecture [AI-assisted]
 ### Added
 - **Guardian Plugin Interface & 9 Domain Guardians** (\`core/guardians/base.py\`, \`core/guardians/plugins.py\`): Deterministic plugins covering Payments/Transactions, Crypto Wallet (one plugin among nine), Credentials/Secrets, MCP/Tool Calls, Data/PII Exfiltration, Identity/Permissions, Devices, Cloud Accounts, and Documents (\`IMPLEMENTED AND TESTED\`).
