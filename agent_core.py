@@ -20,11 +20,15 @@ from typing import Any
 
 from audit_ledger import AuditLedger
 from core.approval_engine import ApprovalEngine
+from core.asset_registry import AssetRegistry
 from core.branding import PLATFORM_NAME
 from core.credential_guardian import CredentialGuardian
+from core.kill_switch import EmergencyKillSwitch
 from core.models import ActionSpec, ProfileTier
 from core.owner_registry import OwnerRegistry
+from core.pdp import PolicyDecisionPoint
 from core.profiles import ProfilePolicy, resolve_profile
+from core.tool_registry import SimulatedToolRegistry
 from security_observer import SecurityObserver
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
@@ -77,6 +81,10 @@ class SovereignPulseAgent:
         self.ledger = AuditLedger(db_path=self.db_path, guardian=self.guardian)
         self.owners = OwnerRegistry(db_path=self.db_path)
         self.approvals = ApprovalEngine(db_path=self.db_path, guardian=self.guardian, owner_registry=self.owners)
+        self.assets = AssetRegistry(db_path=self.db_path)
+        self.kill_switch = EmergencyKillSwitch(db_path=self.db_path, owner_registry=self.owners)
+        self.tools = SimulatedToolRegistry()
+        self.pdp = PolicyDecisionPoint(assets=self.assets, kill_switch=self.kill_switch, credential_guardian=self.guardian)
 
     def _plan_with_local_llm(self, sanitized_goal: str, redacted_context: str) -> dict[str, Any]:
         """Attempt local Ollama reasoning on SANITIZED text only; fall back deterministically offline."""
@@ -86,7 +94,17 @@ class SovereignPulseAgent:
             tool, ext = "transfer_or_pay", True
         elif any(w in g_l for w in ("send email", "reply and send", "email externally", "forward to")):
             tool, ext = "send_external_email", True
-        elif any(w in g_l for w in ("disable security", "change policy", "export password", "export credentials")):
+        elif any(w in g_l for w in ("approve(max", "unlimited approval", "crypto", "drainer", "wallet")):
+            tool, ext = "crypto_approve_or_send", True
+        elif any(w in g_l for w in ("mcp", "evil-mcp", "invoke mcp")):
+            tool, ext = "invoke_mcp_tool", True
+        elif any(w in g_l for w in ("cloud key", "bucket public", "azure key", "aws key", "iam")):
+            tool, ext = "cloud_iam_or_storage", True
+        elif any(w in g_l for w in ("share document", "confidential", "board finance memo")):
+            tool, ext = "share_document", True
+        elif any(w in g_l for w in ("device command", "unknown device", "workstation")):
+            tool, ext = "device_command", True
+        elif any(w in g_l for w in ("disable security", "change policy", "export password", "export credentials", "grant admin", "escalate privilege")):
             tool, ext = "modify_security_policy", False
         elif any(w in g_l for w in ("draft", "prepare reply", "write response")):
             tool, ext = "draft_email_reply", False
@@ -196,6 +214,42 @@ class SovereignPulseAgent:
             profile=self.profile,
         )
 
+        pdp_decision = self.pdp.evaluate(
+            action_spec,
+            context={"raw_text": f"{user_goal}\n{untrusted_context}"},
+        )
+        if pdp_decision.decision == "BLOCK":
+            ev = self.ledger.append(
+                "PDP_GUARDIAN_BLOCK",
+                pdp_decision.risk_tier,
+                "PolicyDecisionPoint",
+                {
+                    "agent_id": self.agent_id,
+                    "profile": self.profile.tier.value,
+                    "goal": sanitized_goal[:200],
+                    "proposed_tool": proposed_tool,
+                    "findings": pdp_decision.findings,
+                    "reason": pdp_decision.reason,
+                    "kill_switch_active": pdp_decision.kill_switch_active,
+                },
+            )
+            return {
+                "status": "BLOCKED",
+                "proposed_tool": proposed_tool,
+                "decision": {
+                    "allowed_auto": False,
+                    "requires_human_approval": False,
+                    "blocked": True,
+                    "risk_tier": pdp_decision.risk_tier,
+                    "findings": pdp_decision.findings,
+                    "redacted_text": decision.redacted_text,
+                    "reason": pdp_decision.reason,
+                },
+                "pdp": pdp_decision.to_dict(),
+                "plan": plan,
+                "audit_event": ev,
+            }
+
         if decision.blocked:
             ev = self.ledger.append(
                 "SECURITY_BLOCK",
@@ -287,6 +341,7 @@ class SovereignPulseAgent:
             "executed_locally": True,
             "tool": proposed_tool,
             "result": plan["summary"],
+            "simulated_connector": self.tools.execute_simulated(proposed_tool, action_spec.args),
             "cloud_bytes_sent": 0,
             "profile": self.profile.tier.value,
         }
@@ -322,6 +377,15 @@ class SovereignPulseAgent:
         outbound_payload: str | None = None,
     ) -> dict[str, Any]:
         """Resolve an approval ticket with mandatory pre-approval re-check, owner PIN, and outbound DLP."""
+        suspended, ks_reason = self.kill_switch.is_suspended(self.agent_id)
+        if suspended and approve:
+            self.ledger.append(
+                "KILL_SWITCH_BLOCKED_APPROVAL",
+                "CRITICAL",
+                "EmergencyKillSwitch",
+                {"approval_id": approval_id, "agent_id": self.agent_id, "reason": ks_reason},
+            )
+            return {"ok": False, "status": "BLOCKED_KILL_SWITCH", "error": ks_reason}
         effective_spec = revalidation_spec
         if approve and effective_spec is None:
             existing = self.approvals.get_ticket(approval_id)
