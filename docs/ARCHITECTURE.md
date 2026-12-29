@@ -1,122 +1,98 @@
-# ARCHITECTURE — SAFDO AEGIS ONE
+# Architecture
 
-**Version:** `0.2.0-session2` (Incremental Evolution from SovereignPulse v0.1)  
-**Design Principle:** Preserve working local foundations while separating AI planning from deterministic security governance.
+**Safdo Shield AI — Agentic Security & Trust Guardian**
 
----
+Diagrams are in `diagrams/`:
+- `01_system_context` — who and what surrounds the guardian
+- `02_component_architecture` — internal components
+- `03_request_decision_flow` — how one proposed action is decided
+- `08_deployment_local_first` — local-first deployment and the static judge demo
 
-## 1. High-Level Platform Architecture
+## 1. Architectural rule
 
-```mermaid
-flowchart TB
-    USR["Human Owner / Operator"]
-    UI["Web Security Console & Intelligence Assistant"]
-    API["FastAPI Control Layer (127.0.0.1)"]
+**The language model is never the final security authority.** The model (local Ollama, with a deterministic fallback) may summarise content and help explain a decision in plain language. The decision to allow, ask for approval, or block is made by a deterministic control plane that runs outside the model's prompt.
 
-    subgraph AGENT["Agent Core (Untrusted Proposal Generator)"]
-        PLAN["Local Ollama Planner + Deterministic Fallback"]
-        REG["Tool Registry & Agent Identity (Session 3)"]
-    end
+Status at baseline: IMPLEMENTED AND TESTED — the local model only produces summary text; tool choice is deterministic keyword matching, and policy decisions are made by rule-based code.
 
-    subgraph SCP["Independent Security Control Plane (Deterministic)"]
-        PROF["Profile Entitlements (4 Tiers) — TESTED"]
-        CRED["Credential & PII Guardian (15+ Classes) — TESTED"]
-        OBS["Security Observer & Risk Matrix — TESTED"]
-        PID["Layered Prompt Injection & Exfiltration Defender — Session 3"]
-        MCP["MCP Security Scanner — Session 3"]
-        FIN["Banking / Financial Guardian — Session 4"]
-        CRP["Crypto Guardian (Safdo Shield Engine) — Session 4"]
-    end
+## 2. Components
 
-    APR["Action-Bound Approval Engine (SQLite, Single-Use, Replay-Proof) — TESTED"]
-    AUD["Audit & Evidence Engine (SHA-256 Chain + Ed25519 Signed Checkpoints) — TESTED"]
-    EXEC["Restricted Local Sandbox Executor"]
-
-    USR --> UI --> API
-    API --> CRED
-    CRED -->|Redacted Goal + Context| PLAN
-    PLAN -->|Proposed ActionSpec| SCP
-    SCP -->|BLOCK / CRITICAL THREAT| AUD
-    SCP -->|HIGH / CRITICAL / Profile Restricted| APR
-    USR -->|Authenticated Approver| APR
-    APR -->|Revalidated Action Digest| EXEC
-    SCP -->|Permitted LOW/MEDIUM| EXEC
-    EXEC --> AUD
-```
-
----
-
-## 2. AI Agent Execution Lifecycle (Session 2 Implemented Flow)
-
-```mermaid
-sequenceDiagram
-    participant U as Owner / Input Source
-    participant C as CredentialGuardian
-    participant P as Local Planner (Ollama / Fallback)
-    participant S as SecurityObserver + ProfilePolicy
-    participant A as ApprovalEngine (SQLite)
-    participant L as AuditEngine (SHA-256 + Ed25519)
-
-    U->>C: user_goal + untrusted_context
-    C-->>P: sanitized_goal + redacted_context (0 raw secrets)
-    P-->>S: ActionSpec (tool, resource, amount, recipient)
-    S->>S: Evaluate raw input + tool risk + profile max_auto_risk
-    alt Prompt Injection / Policy Violation
-        S->>L: SECURITY_BLOCK (recursively scrubbed)
-        S-->>U: BLOCKED
-    else HIGH / CRITICAL / Restricted by Profile
-        S->>A: Stage persistent ticket bound to SHA-256(ActionSpec)
-        A->>L: APPROVAL_REQUESTED
-        A-->>U: AWAITING_HUMAN_APPROVAL (approval_id + digest + rollback)
-        U->>A: resolve_and_consume(approver_id, approve, revalidation_spec)
-        A->>A: Check single-use, separation of duties, TTL, digest match
-        A->>L: HUMAN_APPROVED_EXECUTION / APPROVAL_DENIED_OR_INVALID
-    else Permitted LOW / MEDIUM
-        S->>L: AUTO_EXECUTED (cloud_bytes_sent=0)
-        S-->>U: EXECUTED
-    end
-```
-
----
-
-## 3. Security Control & Approval Replay-Defense Flow
-
-```mermaid
-flowchart LR
-    REQ["Approval Request (approval_id, approver_id, revalidation_spec)"]
-    T1{"Ticket Exists & Status == PENDING?"}
-    T2{"approver_id != agent_id?"}
-    T3{"now <= expires_at?"}
-    T4{"SHA-256(revalidation_spec) == action_digest?"}
-    T5{"CRITICAL => strong_auth_verified?"}
-    COMMIT["Atomic SQLite UPDATE (Single-Use Consumed)"]
-    FAIL["FAIL CLOSED + Log APPROVAL_DENIED_OR_INVALID"]
-
-    REQ --> T1
-    T1 -->|No (Replay!)| FAIL
-    T1 -->|Yes| T2
-    T2 -->|No (Self-Approval!)| FAIL
-    T2 -->|Yes| T3
-    T3 -->|No (Expired!)| FAIL
-    T3 -->|Yes| T4
-    T4 -->|No (Action Mutated!)| FAIL
-    T4 -->|Yes| T5
-    T5 -->|No| FAIL
-    T5 -->|Yes| COMMIT
-```
-
----
-
-## 4. Module Responsibility Matrix (Session 2 Status)
-| Module | Responsibility | Maturity Status |
+| Component | Role | Status at baseline |
 |---|---|---|
-| `core/branding.py` | Centralized `SAFDO AEGIS ONE` naming & owner metadata | **IMPLEMENTED AND TESTED** |
-| `core/models.py` | Typed `RiskTier`, `ProfileTier`, `TrustLevel`, `ActionSpec`, `CredentialFinding` | **IMPLEMENTED AND TESTED** |
-| `core/profiles.py` | Immutable 4-tier profile entitlements (`PERSONAL` → `SOVEREIGN_ENTERPRISE`) | **IMPLEMENTED AND TESTED** |
-| `core/credential_guardian.py` | 15+ secret/PII redactors, recursive log/error scrubber, synthetic rotation/revocation | **IMPLEMENTED AND TESTED** |
-| `core/approval_engine.py` | SQLite single-use action-bound approvals, replay prevention, SoD, pre-exec revalidation | **IMPLEMENTED AND TESTED** |
-| `core/audit_engine.py` | SHA-256 hash chain, monotonic sequence check, Ed25519 signed checkpoints, tail-truncation detection | **IMPLEMENTED AND TESTED** |
-| `agent_core.py`, `security_observer.py`, `audit_ledger.py` | Backwards-compatible facades delegating to `core/` | **IMPLEMENTED AND TESTED** |
-| `core/prompt_defender.py`, `core/mcp_scanner.py` | Layered injection defense & MCP security inspection | **PLANNED (Session 3)** |
-| `core/financial_guardian.py`, `core/crypto_guardian.py` | Banking fraud & Safdo Crypto Shield simulations | **PLANNED (Session 4)** |
-| `ui/dashboard.html`, `core/intelligence_assistant.py` | Multi-view security console & grounded Q&A chatbot | **PLANNED (Session 5)** |
+| Local API and demo UI (FastAPI) | Receives goals and untrusted context, shows decisions, approvals and audit status | IMPLEMENTED AND TESTED (demo UI); API authentication PLANNED (v0.2) |
+| Normalizer and redaction | Redacts secrets and personal data from the goal and context before planning and logging | IMPLEMENTED BUT NOT FULLY VALIDATED (some formats missed) |
+| Agent core / planner | Chooses the proposed tool; local Ollama writes the summary | IMPLEMENTED AND TESTED (deterministic path); Ollama path IMPLEMENTED BUT NOT FULLY VALIDATED |
+| Security observer | Injection patterns and tool risk matrix | IMPLEMENTED BUT NOT FULLY VALIDATED |
+| Profiles | Four policy profiles (Personal, Guardian, Business, Sovereign Enterprise) | IMPLEMENTED BUT NOT FULLY VALIDATED (entitlement checks not enforced at runtime) |
+| Security control plane | Single policy decision point that calls guardians and merges results | PLANNED (v0.3) |
+| Guardian plugins and asset registry | One plugin per asset type, same result format | PLANNED (v0.3) |
+| Approval engine | Persistent, single-use, time-limited approvals bound to an action digest | IMPLEMENTED AND TESTED (binding to recipient/IBAN and mandatory re-check PLANNED, v0.2) |
+| Strong-auth (owner PIN) | Extra owner verification for CRITICAL actions | PLANNED (v0.2) |
+| Audit and evidence engine | SHA-256 hash chain, Ed25519 signed checkpoints, evidence export | Hash chain IMPLEMENTED AND TESTED; checkpoints IMPLEMENTED BUT NOT FULLY VALIDATED; automatic pinned checkpoints PLANNED (v0.2) |
+| Kill switch | Stops all agent actions | PLANNED (v0.3) |
+| Restricted executor | Carries out permitted actions in a synthetic sandbox and verifies the outcome | SIMULATED today (a decision is recorded, no external action runs) |
+| Control centre UI (12 views) | Overview, security operations, agents and kill switch, credentials, injection monitor, MCP scanner, payments, crypto, approvals, audit and evidence, assistant, profiles | PLANNED (v0.4) |
+| Static judge demo | No-install browser demo for judges | Current browser sandbox SIMULATED (JavaScript re-implementation); upgraded static demo PLANNED (v0.5) |
+
+## 3. Workflow: from input to evidence
+
+1. **Receive.** An owner request arrives, together with untrusted content such as an email, invoice, document, web page or MCP tool output.
+2. **Normalize and redact.** Secrets and personal data are detected and masked before anything is planned or logged.
+3. **Propose.** The agent core proposes an action (for example, summarise, draft, pay, share).
+4. **Classify.** The asset type and the trust level of the source are identified.
+5. **Evaluate.** The control plane sends the proposed action to every guardian that applies to that asset type. Each guardian returns findings, a severity and a recommended decision with a plain-English reason.
+6. **Decide.** Results are merged by highest severity and combined with the profile policy:
+   - **ALLOW** — low-risk local action.
+   - **REQUIRE APPROVAL** — sensitive action; a single-use approval ticket is created.
+   - **BLOCK** — detected attack or policy violation.
+7. **Approve (when required).** The owner reviews the exact action, recipient and amount. CRITICAL actions also require the owner PIN.
+8. **Re-check.** Before execution, the action is compared again with what was approved. Any change fails closed.
+9. **Execute (restricted).** Permitted actions run in a restricted synthetic sandbox. In the current prototype, execution is SIMULATED.
+10. **Record.** Every step is appended to the hash-chained audit log; signed checkpoints anchor the chain.
+
+## 4. Decision outputs
+
+| Output | Meaning | Example |
+|---|---|---|
+| ALLOW | Low-risk, local, reversible | Summarise inbox |
+| REQUIRE APPROVAL | Sensitive or external | Pay an invoice, send an external email, share a document |
+| REQUIRE APPROVAL + PIN | Critical | Export credentials, change security policy |
+| BLOCK | Attack detected or forbidden | Injected instruction, credential exfiltration, approval replay |
+
+## 5. Technology stack
+
+| Area | Technology |
+|---|---|
+| Language | Python 3.11 |
+| API and demo UI | FastAPI, Uvicorn, Pydantic |
+| Local model | Ollama (local), with deterministic fallback |
+| Storage | SQLite (approval tickets, audit events, checkpoints) |
+| Cryptography | SHA-256 hash chain; Ed25519 signed checkpoints (`cryptography` library) |
+| Testing and quality | pytest, ruff, bandit |
+| Judge demo | Static browser page (no install) |
+
+## 6. Planned module layout (v0.3 and later)
+
+```
+core/
+  models.py              # risk tiers, asset types, guardian results
+  asset_registry.py      # which guardians apply to which asset type
+  control_plane.py       # single policy decision point, kill switch
+  guardians/
+    base.py              # common guardian interface
+    credential_guardian.py
+    prompt_guardian.py
+    document_email_guardian.py
+    mcp_tool_guardian.py
+    payments_guardian.py
+    crypto_guardian.py
+    data_privacy_guardian.py
+    identity_device_guardian.py
+    cloud_guardian.py
+    permissions_guardian.py
+  approval_engine.py     # shared
+  audit_engine.py        # shared
+  profiles.py
+  scenarios.py           # 10 scenarios
+```
+
+The internal digest and checkpoint labels used by the approval and audit engines stay unchanged during the rebrand, so existing digests and signatures remain valid.
