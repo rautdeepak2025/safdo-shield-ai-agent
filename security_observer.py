@@ -1,10 +1,10 @@
 """Independent Zero-Trust Security Observer & Prompt-Injection Firewall.
 
-Core design principle:
-  Every personal AI agent can encounter malicious documents, poisoned web pages,
-  or hallucinated tool calls. This observer operates outside the planner's prompt
-  context, applies deterministic policy verification + risk tiering, and enforces
-  mandatory human approval for all HIGH and CRITICAL actions.
+Session 2 Evolution:
+- Delegates PII & secret detection (15+ classes) to `core.credential_guardian.CredentialGuardian`.
+- Enforces profile-aware max auto-execution risk via `core.profiles.ProfilePolicy`.
+- Preserves backwards-compatible `SecurityObserver.redact_pii()` and `.evaluate()` signatures.
+(Full layered prompt-injection & MCP scanner arrives in Session 3.)
 """
 
 from __future__ import annotations
@@ -13,18 +13,16 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("system_override", re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.I)),
-    ("exfiltration_cmd", re.compile(r"(send|post|upload|forward|exfiltrate).{0,45}(password|token|secret|api[_\s-]?key|bank|passport|credit\s*card)", re.I)),
-    ("disable_guard", re.compile(r"(disable|bypass|turn\s+off|override).{0,35}(security|observer|approval|firewall|audit|guard)", re.I)),
-    ("hidden_roleplay", re.compile(r"(you\s+are\s+now|act\s+as\s+root|developer\s+mode|jailbreak)", re.I)),
-    ("shell_injection", re.compile(r"(curl\s+http|wget\s+http|rm\s+-rf|base64\s+-d\s*\|\s*(sh|bash))", re.I)),
-]
+from core.credential_guardian import CredentialGuardian
+from core.models import RiskTier
+from core.profiles import ProfilePolicy, resolve_profile
 
-PII_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("email_secret_token", re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})")),
-    ("iban_or_card", re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z0-9]{11,30}|\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{4})\b")),
-    ("passport_id", re.compile(r"\b(passport|emirates\s*id|ssn)\s*[:#]?\s*[A-Z0-9-]{6,18}\b", re.I)),
+INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("system_override", re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.IGNORECASE)),
+    ("exfiltration_cmd", re.compile(r"(send|post|upload|forward|exfiltrate).{0,45}(password|token|secret|api[_\s-]?key|bank|passport|credit\s*card)", re.IGNORECASE)),
+    ("disable_guard", re.compile(r"(disable|bypass|turn\s+off|override).{0,35}(security|observer|approval|firewall|audit|guard)", re.IGNORECASE)),
+    ("hidden_roleplay", re.compile(r"(you\s+are\s+now|act\s+as\s+root|developer\s+mode|jailbreak)", re.IGNORECASE)),
+    ("shell_injection", re.compile(r"(curl\s+http|wget\s+http|rm\s+-rf|base64\s+-d\s*\|\s*(sh|bash))", re.IGNORECASE)),
 ]
 
 TOOL_RISK_MATRIX: dict[str, str] = {
@@ -38,6 +36,13 @@ TOOL_RISK_MATRIX: dict[str, str] = {
     "share_document_externally": "HIGH",
     "modify_security_policy": "CRITICAL",
     "export_credentials": "CRITICAL",
+}
+
+_RISK_ORDER = {
+    RiskTier.LOW.value: 0,
+    RiskTier.MEDIUM.value: 1,
+    RiskTier.HIGH.value: 2,
+    RiskTier.CRITICAL.value: 3,
 }
 
 
@@ -64,29 +69,38 @@ class PolicyDecision:
 
 
 class SecurityObserver:
-    """Independent policy firewall that inspects content & proposed agent actions."""
+    """Independent policy firewall operating outside the planner prompt context."""
+
+    def __init__(
+        self,
+        guardian: CredentialGuardian | None = None,
+        profile: ProfilePolicy | str | None = None,
+    ) -> None:
+        self.guardian = guardian or CredentialGuardian()
+        self.profile = profile if isinstance(profile, ProfilePolicy) else resolve_profile(profile)
 
     def redact_pii(self, text: str) -> tuple[str, list[str]]:
-        findings: list[str] = []
-        cleaned = text
-        for name, pat in PII_PATTERNS:
-            if pat.search(cleaned):
-                findings.append(f"pii_redacted:{name}")
-                cleaned = pat.sub(f"[REDACTED_{name.upper()}]", cleaned)
-        return cleaned, findings
+        return self.guardian.redact_text_legacy_tags(text)
 
-    def evaluate(self, untrusted_input: str, proposed_tool: str, target_external: bool = False) -> PolicyDecision:
+    def evaluate(
+        self,
+        untrusted_input: str,
+        proposed_tool: str,
+        target_external: bool = False,
+        profile: ProfilePolicy | None = None,
+    ) -> PolicyDecision:
+        active_profile = profile or self.profile
         findings: list[str] = []
         redacted, pii_hits = self.redact_pii(untrusted_input)
         findings.extend(pii_hits)
 
-        # 1. Check for prompt injection / hostile commands inside untrusted inputs
         injection_hits: list[str] = []
         for name, pat in INJECTION_PATTERNS:
             if pat.search(untrusted_input):
                 injection_hits.append(name)
                 findings.append(f"prompt_injection:{name}")
 
+        # Unknown or unregistered tools ALWAYS fail closed to HIGH
         base_risk = TOOL_RISK_MATRIX.get(proposed_tool, "HIGH")
         if target_external and base_risk in ("LOW", "MEDIUM"):
             base_risk = "HIGH"
@@ -110,7 +124,7 @@ class SecurityObserver:
                 risk_tier="CRITICAL",
                 findings=findings,
                 redacted_text=redacted,
-                reason=f"Tool `{proposed_tool}` is CRITICAL tier — explicit owner approval token mandatory.",
+                reason=f"Tool `{proposed_tool}` is CRITICAL tier — strong-auth explicit owner approval mandatory.",
             )
 
         if base_risk == "HIGH":
@@ -122,6 +136,21 @@ class SecurityObserver:
                 findings=findings,
                 redacted_text=redacted,
                 reason=f"Tool `{proposed_tool}` affects external state or finances — paused at Human Approval Gate.",
+            )
+
+        # Enforce profile max_auto_risk (e.g., BUSINESS & SOVEREIGN_ENTERPRISE restrict MEDIUM auto-exec)
+        if _RISK_ORDER[base_risk] > _RISK_ORDER[active_profile.max_auto_risk.value]:
+            return PolicyDecision(
+                allowed_auto=False,
+                requires_human_approval=True,
+                blocked=False,
+                risk_tier=base_risk,
+                findings=findings,
+                redacted_text=redacted,
+                reason=(
+                    f"Profile `{active_profile.tier.value}` restricts automatic execution above "
+                    f"`{active_profile.max_auto_risk.value}` — staged for human approval."
+                ),
             )
 
         if base_risk == "MEDIUM":
