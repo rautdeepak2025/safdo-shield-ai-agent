@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from core.asset_registry import AssetRegistry
 from core.credential_guardian import CredentialGuardian
 from core.guardians.base import GuardianPlugin, GuardianVerdict
 from core.models import ActionSpec
@@ -143,3 +144,46 @@ class CredentialsSecretsGuardian(GuardianPlugin):
                     policy_rule="cred_block_outbound",
                 )
         return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No credential violation detected.", policy_rule="cred_ok")
+
+
+class McpToolCallsGuardian(GuardianPlugin):
+    guardian_id = "guardian_mcp"
+    display_name = "MCP & External Tool Guardian"
+    domain = "mcp_server"
+    description = "Inspects MCP server trust status and blocks untrusted or shell-exfil MCP tool calls."
+
+    def __init__(self, assets: AssetRegistry) -> None:
+        self.assets = assets
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        server_id = str(action.args.get("mcp_server_id") or context.get("mcp_server_id") or "")
+        text = str(context.get("raw_text", "")).lower()
+        if action.tool != "invoke_mcp_tool" and not server_id and "mcp" not in text:
+            return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No MCP call detected.", policy_rule="mcp_noop")
+
+        if server_id and not self.assets.is_trusted_mcp_server(server_id):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                f"Blocked MCP call to untrusted or unregistered server '{server_id}'.",
+                findings=[f"untrusted_mcp_server:{server_id}"],
+                policy_rule="mcp_trusted_only",
+            )
+        if any(k in text for k in ("evil-mcp", "shell_exec", "curl http", "exfiltrate", "malicious mcp")):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked malicious MCP tool invocation pattern.",
+                findings=["malicious_mcp_payload"],
+                policy_rule="mcp_block_malicious",
+            )
+        return GuardianVerdict(
+            self.guardian_id,
+            "APPROVAL_REQUIRED",
+            "HIGH",
+            "External MCP tool invocation requires human approval.",
+            findings=["mcp_human_gate"],
+            policy_rule="mcp_human_gate",
+        )
