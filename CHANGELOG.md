@@ -3,6 +3,14 @@
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
 Every capability is labeled honestly as `IMPLEMENTED AND TESTED`, `IMPLEMENTED BUT NOT FULLY VALIDATED`, `SIMULATED`, or `PLANNED`.
 
+## [v0.3.0] — 2026-12-29 — Guardian Plugin Architecture [AI-assisted]
+### Added
+- **Guardian Plugin Interface & 9 Domain Guardians** (\`core/guardians/base.py\`, \`core/guardians/plugins.py\`): Deterministic plugins covering Payments/Transactions, Crypto Wallet (one plugin among nine), Credentials/Secrets, MCP/Tool Calls, Data/PII Exfiltration, Identity/Permissions, Devices, Cloud Accounts, and Documents (\`IMPLEMENTED AND TESTED\`).
+- **Asset Registry** (\`core/asset_registry.py\`): SQLite-backed synthetic registry across all 9 domains (\`IMPLEMENTED AND TESTED\`, synthetic seeded assets \`SIMULATED\`).
+- **Policy Decision Point (PDP)** (\`core/pdp.py\`): Deterministic fail-closed aggregator running Kill Switch + all 9 guardians (\`IMPLEMENTED AND TESTED\`).
+- **Emergency Kill Switch** (\`core/kill_switch.py\`): Persistent per-agent and global emergency suspension; resuming requires verified owner + synthetic PIN (\`IMPLEMENTED AND TESTED\`).
+- **Simulated-Only Tool Registry** (\`core/tool_registry.py\`): Executes \`SIMULATED\` local connectors only and fails closed on unregistered tools (\`SIMULATED\`, registry enforcement \`IMPLEMENTED AND TESTED\`).
+
 ## [v0.2.0] — 2026-12-29 — Security Hardening [AI-assisted]
 ### Added
 - **Local Token Auth** (`core/auth.py`, `app.py`): Constant-time `X-Safdo-Token` / Bearer token enforcement on `/api/run` and `/api/approve` using synthetic local tokens (`IMPLEMENTED AND TESTED`).
