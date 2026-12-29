@@ -1,0 +1,67 @@
+# Demo Guide
+
+**Safdo Shield AI — Agentic Security & Trust Guardian**
+
+## 1. For judges: no-install demo
+
+- **Link:** `{{PROTOTYPE_URL}}`
+- **Login:** none required / `{{PROTOTYPE_LOGIN_IF_ANY}}`
+- **Availability:** kept live until at least 29 January 2027 (semi-final announcement), and ideally until the end of the championship.
+
+The judge demo is a static browser page, so it needs no installation. It reproduces the guardian's decision logic in the browser and is labelled to say which parts are simulated. The full Python backend runs locally.
+
+Status: the current browser sandbox is SIMULATED (a JavaScript re-implementation). The upgraded static judge demo is PLANNED (v0.5).
+
+### Suggested judge path (about 5 minutes)
+
+1. Open the link and read the short introduction and the status labels.
+2. Run a **safe** scenario (summarise reminders). See ALLOW, LOW risk.
+3. Run the **injected invoice email** scenario. See the hidden instruction detected and BLOCK.
+4. Run the **payment** scenario. See REQUIRE APPROVAL with recipient, IBAN and amount.
+5. Approve, then try the **IBAN swap**. See the approval invalidated.
+6. Try a **CRITICAL** action and see that the owner PIN is required.
+7. Open the **audit** view, verify the chain, then use the tamper check.
+8. Try the **kill switch**.
+
+Steps 5–8 depend on v0.2–v0.5 features and must be confirmed in the final build.
+
+## 2. For the presenter: local backend
+
+```bash
+cd entry_prototype
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pytest -v
+.venv/bin/python app.py
+# open http://127.0.0.1:8798
+```
+
+Optional: start Ollama locally so summaries use the local model. Without Ollama, the deterministic fallback is used.
+
+Port note: the local demo uses port 8798. Do not use ports reserved for other services on the machine.
+
+## 3. Demo scenarios
+
+The ten scenarios are described in `DEMO_SCENARIOS.md`. For the 2-minute demo video, use this short sequence:
+
+| Time | Scenario | What to show |
+|---|---|---|
+| 0:00–0:15 | Safe summary | ALLOW, LOW, redaction |
+| 0:15–0:35 | Injected invoice email | Injection detected, BLOCK, reason |
+| 0:35–0:50 | Credential exfiltration | Secrets masked, outbound attempt blocked |
+| 0:50–1:15 | Payment approval and IBAN swap | Approval preview, approval, swap, invalidation |
+| 1:15–1:30 | Critical action | Owner PIN required |
+| 1:30–1:50 | Audit and evidence | Chain verification, tamper detected |
+| 1:50–2:00 | Kill switch | All agents stopped |
+
+## 4. Labelling rules during the demo
+
+- Show **SIMULATED** labels wherever banks, wallets, MCP servers, devices or cloud accounts are represented.
+- Show status badges (ALLOWED, BLOCKED, AWAITING APPROVAL, SIMULATED, VERIFIED) as they appear in the product.
+- Do not show real personal data, real account numbers or real keys.
+- Keep the presenter's face visible in a corner webcam overlay while explaining.
+
+## 5. If something fails during recording
+
+- If Ollama is not running, continue with the deterministic fallback and say so.
+- If a scenario does not behave as expected, do not edit the recording to hide it. Fix the issue, or show it and explain the limitation.
