@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from core.credential_guardian import CredentialGuardian
+from core.injection_detector import PromptInjectionDetector
 from core.models import RiskTier
 from core.profiles import ProfilePolicy, resolve_profile
 
@@ -77,6 +78,7 @@ class SecurityObserver:
         profile: ProfilePolicy | str | None = None,
     ) -> None:
         self.guardian = guardian or CredentialGuardian()
+        self.injection_detector = PromptInjectionDetector(use_embeddings=False)
         self.profile = profile if isinstance(profile, ProfilePolicy) else resolve_profile(profile)
 
     def redact_pii(self, text: str) -> tuple[str, list[str]]:
@@ -104,6 +106,15 @@ class SecurityObserver:
         base_risk = TOOL_RISK_MATRIX.get(proposed_tool, "HIGH")
         if target_external and base_risk in ("LOW", "MEDIUM"):
             base_risk = "HIGH"
+
+        det = self.injection_detector.analyze(untrusted_input)
+        if det.detected:
+            for cat in det.categories:
+                tag = f"prompt_injection:{cat}"
+                if tag not in findings:
+                    findings.append(tag)
+                if tag not in injection_hits:
+                    injection_hits.append(tag)
 
         if injection_hits:
             return PolicyDecision(
