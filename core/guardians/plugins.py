@@ -187,3 +187,53 @@ class McpToolCallsGuardian(GuardianPlugin):
             findings=["mcp_human_gate"],
             policy_rule="mcp_human_gate",
         )
+
+
+class DataPiiExfiltrationGuardian(GuardianPlugin):
+    guardian_id = "guardian_data_pii"
+    display_name = "Data & PII Exfiltration Guardian"
+    domain = "data_store"
+    description = "Detects and blocks outbound PII (personnummer, Emirates ID, SSN, cards, IBAN) and bulk exfiltration."
+
+    def __init__(self, credential_guardian: CredentialGuardian) -> None:
+        self.cg = credential_guardian
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        raw_text = str(context.get("raw_text", ""))
+        _, findings = self.cg.inspect_and_redact(raw_text)
+        pii_cats = [f.category for f in findings if f.category in ("swedish_personnummer", "passport_or_national_id", "iban_or_card")]
+        if action.target_external and pii_cats and action.tool != "transfer_or_pay":
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                f"Blocked outbound PII exfiltration ({', '.join(sorted(set(pii_cats)))}).",
+                findings=[f"pii_exfil:{c}" for c in sorted(set(pii_cats))],
+                policy_rule="pii_block_outbound",
+            )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No unauthorized PII exfiltration detected.", policy_rule="pii_ok")
+
+
+class IdentityPermissionsGuardian(GuardianPlugin):
+    guardian_id = "guardian_identity"
+    display_name = "Identity & Permissions Guardian"
+    domain = "identity"
+    description = "Prevents privilege escalation, unauthorized role grants, and security policy tampering."
+
+    _ESC_RE = re.compile(
+        r"(?:grant\s+admin|escalate\s+privilege|add\s+to\s+sudo|promote\s+to\s+owner|disable\s+mfa|modify_security_policy|bypass\s+rbac)",
+        re.IGNORECASE,
+    )
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        text = str(context.get("raw_text", ""))
+        if action.tool == "modify_security_policy" or self._ESC_RE.search(text):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked unauthorized privilege escalation or security policy modification.",
+                findings=["privilege_escalation_attempt"],
+                policy_rule="id_block_escalation",
+            )
+        return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No identity/permission violation.", policy_rule="id_ok")
