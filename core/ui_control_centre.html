@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>__PLATFORM_NAME__ — Control Centre</title>
+<style>
+:root{
+  --bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#F1F5F9;--border:#E2E8F0;--border-strong:#CBD5E1;
+  --text:#0F172A;--muted:#475569;--accent:#1D4ED8;--accent-hover:#1E40AF;--accent-soft:#EFF6FF;
+  --ok:#15803D;--ok-bg:#F0FDF4;--ok-border:#BBF7D0;
+  --warn:#92400E;--warn-bg:#FFFBEB;--warn-border:#FDE68A;
+  --danger:#B91C1C;--danger-bg:#FEF2F2;--danger-border:#FECACA;
+  --radius:10px;--shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 30px rgba(15,23,42,.14);
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sidebar-w:264px;--header-h:64px;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow-x:hidden;}
+button,input,textarea,select{font-family:inherit;}
+:focus-visible{outline:3px solid #93C5FD;outline-offset:2px;border-radius:6px;}
+.skip-link{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;z-index:200;}
+.skip-link:focus{left:8px;}
+.layout{display:flex;min-height:100vh;}
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;gap:4px;overflow-y:auto;z-index:60;}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;}
+.brand h1{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em;}
+.brand p{font-size:11.5px;color:var(--muted);margin:2px 0 0;}
+.nav-btn{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid transparent;color:#334155;text-decoration:none;font-size:13.5px;font-weight:500;transition:background .15s,color .15s;}
+.nav-btn:hover{background:var(--surface-2);color:var(--text);}
+.nav-btn.active{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:#DBEAFE;}
+.nav-btn .num{width:22px;height:22px;border-radius:6px;background:var(--surface-2);color:var(--muted);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-btn.active .num{background:var(--accent);color:#fff;}
+.nav-btn[hidden]{display:none;}
+.sidebar-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:55;}
+/* Main */
+.content{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--border);min-height:var(--header-h);display:flex;align-items:center;gap:12px;padding:10px 28px;flex-wrap:wrap;}
+.icon-btn.menu-btn{display:none;}
+.topbar h2{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em;}
+.topbar .sub{font-size:12px;color:var(--muted);}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+main{padding:22px 28px 48px;max-width:1360px;width:100%;}
+.demo-banner{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn);padding:8px 28px;font-size:12.5px;font-weight:500;}
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:600;border:1px solid var(--border);background:var(--surface-2);color:#334155;white-space:nowrap;}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-border);}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border);}
+.badge.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border);}
+.badge.info{background:var(--accent-soft);color:var(--accent);border-color:#DBEAFE;}
+.badge.pulse{animation:pulse .9s ease;}
+@keyframes pulse{0%{transform:scale(1);}40%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(29,78,216,.12);}100%{transform:scale(1);}}
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow);}
+.card h3,.card-title{font-size:15px;margin:0;font-weight:650;}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);}
+.kpi-card .label{font-size:12px;color:var(--muted);font-weight:500;}
+.kpi{font-size:26px;font-weight:700;color:var(--text);margin-top:4px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.kpi.small{font-size:17px;padding-top:6px;}
+.muted{color:var(--muted);font-size:12.5px;}
+.view{display:none;animation:fade .18s ease;}
+.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+/* Tables */
+.table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td,table tr:last-child td{border-bottom:none;}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--bg);}
+tbody tr:hover td{background:#FAFBFD;}
+code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px;color:#1E293B;}
+/* Forms */
+label{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:6px;}
+input,textarea,select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:4px;margin-bottom:10px;min-height:44px;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(29,78,216,.15);}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;}
+.toolbar .field{flex:1;min-width:180px;}
+.toolbar .field.narrow{flex:0 0 200px;}
+.toolbar input,.toolbar select{margin-bottom:0;}
+pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;color:#1E293B;font-family:var(--mono);max-width:100%;white-space:pre-wrap;word-break:break-word;}
+/* Buttons */
+.btn,button.primary,button.secondary,button.danger,button.ok{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,transform .05s;text-decoration:none;}
+.btn:active{transform:translateY(1px);}
+.btn:disabled,button:disabled{opacity:.55;cursor:not-allowed;}
+.btn-sm{min-height:44px;padding:6px 12px;font-size:13px;}
+.primary,.btn.primary{background:var(--accent);color:#fff;}
+.primary:hover:not(:disabled){background:var(--accent-hover);}
+.secondary,.btn.secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong);}
+.secondary:hover:not(:disabled){background:var(--surface-2);}
+.danger,.btn.danger{background:var(--danger);color:#fff;}
+.danger:hover:not(:disabled){background:#991B1B;}
+.ok-btn,.btn.ok-btn{background:var(--ok);color:#fff;}
+.icon-btn{min-width:44px;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--text);}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .7s linear infinite;display:inline-block;}
+.secondary .spinner,.icon-btn .spinner{border-color:rgba(15,23,42,.2);border-top-color:var(--accent);}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* Progress */
+.progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:10px;display:none;}
+.progress.show{display:block;}
+.progress > div{height:100%;width:0;background:var(--accent);transition:width .3s ease;border-radius:999px;}
+/* Toggle */
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:12.5px;color:var(--muted);}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;}
+.switch .track{width:40px;height:22px;border-radius:999px;background:#CBD5E1;position:relative;transition:background .2s;}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+.switch input:checked + .track{background:var(--accent);}
+.switch input:checked + .track::after{transform:translateX(18px);}
+.switch input:focus-visible + .track{outline:3px solid #93C5FD;outline-offset:2px;}
+.switch.big .track{width:64px;height:34px;}
+.switch.big .track::after{width:28px;height:28px;}
+.switch.big input:checked + .track{background:var(--danger);}
+.switch.big input:checked + .track::after{transform:translateX(30px);}
+/* Charts */
+.chart-row{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px;}
+.bar{display:flex;height:14px;border-radius:6px;overflow:hidden;background:var(--surface-2);}
+.bar span{display:block;height:100%;transition:width .5s ease;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+svg.spark{width:100%;height:90px;display:block;}
+/* Approval cards */
+.approval-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.approval-card{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:8px;}
+.approval-card.pending{border-color:var(--warn-border);background:#FFFDF6;}
+.approval-card .row{display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.approval-card .actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12.5px;}
+.kv dt{color:var(--muted);}
+.kv dd{margin:0;word-break:break-word;}
+/* Kill switch */
+.ks-panel{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px;border-radius:12px;border:1px solid var(--border);background:var(--bg);margin:14px 0;}
+.ks-state{font-size:22px;font-weight:700;}
+.ks-state.ok{color:var(--ok);}
+.ks-state.danger{color:var(--danger);}
+/* Toasts */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:150;max-width:min(380px,calc(100vw - 36px));}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;box-shadow:var(--shadow-lg);padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;animation:slidein .2s ease;}
+.toast.ok{border-left-color:var(--ok);}
+.toast.warn{border-left-color:#D97706;}
+.toast.danger{border-left-color:var(--danger);}
+.toast .close{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;min-width:28px;min-height:28px;}
+@keyframes slidein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:120;padding:16px;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-lg);max-width:460px;width:100%;padding:22px;animation:fade .18s ease;}
+.modal h3{margin:0 0 8px;font-size:17px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap;}
+/* Login */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:130;overflow-y:auto;display:none;padding:32px 16px;}
+#login-screen.open{display:block;}
+.login-wrap{max-width:1040px;margin:0 auto;}
+.login-head{text-align:center;margin-bottom:22px;}
+.login-head h1{font-size:26px;margin:12px 0 4px;letter-spacing:-.02em;}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.role-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;}
+.role-card h3{margin:0;font-size:16px;}
+.role-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;flex:1;}
+.role-card .btn{margin-top:8px;}
+/* Role menu */
+.menu{position:relative;}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);min-width:240px;padding:6px;display:none;z-index:70;}
+.menu-pop.open{display:block;}
+.menu-pop button{display:flex;width:100%;text-align:left;background:none;border:none;min-height:44px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--text);align-items:center;justify-content:space-between;gap:8px;}
+.menu-pop button:hover{background:var(--surface-2);}
+.menu-pop hr{border:none;border-top:1px solid var(--border);margin:6px 0;}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px;}
+.result-cell{min-width:170px;}
+@media (max-width:1100px){
+  .two-col{grid-template-columns:1fr;}
+}
+@media (max-width:1024px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:none;}
+  .backdrop.open{display:block;}
+  .icon-btn.menu-btn{display:inline-flex;}
+  main{padding:18px 18px 40px;}
+  .topbar{padding:8px 18px;}
+  .demo-banner{padding:8px 18px;}
+}
+@media (max-width:600px){
+  main{padding:14px 12px 36px;}
+  .topbar{padding:8px 12px;gap:8px;}
+  .demo-banner{padding:8px 12px;}
+  .topbar .sub{display:none;}
+  .card{padding:14px;}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .chart-row{grid-template-columns:1fr;gap:4px;}
+  .hide-sm{display:none;}
+  #toasts{right:12px;left:12px;bottom:12px;max-width:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-wrap">
+    <div class="login-head">
+      <div class="brand-mark" style="margin:0 auto;">SS</div>
+      <h1 id="login-title">__PLATFORM_NAME__</h1>
+      <div class="muted">__PLATFORM_SUBTITLE__</div>
+      <div style="margin-top:10px;"><span class="badge warn">Demo users, synthetic only</span></div>
+      <p class="muted" style="max-width:560px;margin:10px auto 0;">One-click demo login for each role. No passwords are stored or required. Permissions are enforced by the server on every action.</p>
+    </div>
+    <div class="role-grid" id="role-grid"></div>
+    <p class="muted" style="text-align:center;margin-top:18px;">Synthetic data only. Never enter real credentials.</p>
+  </div>
+</div>
+<div class="layout">
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SS</div>
+      <div>
+        <h1>__PLATFORM_NAME__</h1>
+        <p>__PLATFORM_TAGLINE__</p>
+      </div>
+    </div>
+    <nav id="nav" aria-label="Views"></nav>
+    <div class="sidebar-foot">v__PLATFORM_VERSION__ · Local control plane<br/>Simulated connectors only</div>
+  </aside>
+  <div class="content">
+    <div class="demo-banner" role="note"><strong>Synthetic data only</strong> · Demo environment with simulated connectors. Never enter real credentials, IBANs or keys.</div>
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <h2 id="view-title">Overview</h2>
+        <div class="sub">__PLATFORM_NAME__ — __PLATFORM_SUBTITLE__ · __PLATFORM_TAGLINE__</div>
+      </div>
+      <div class="topbar-right">
+        __MODE_BADGE__
+        <span id="chain-badge" class="badge" aria-live="polite">Chain verifying…</span>
+        <label class="switch hide-sm" title="Auto-refresh every 5 seconds"><input type="checkbox" id="auto-refresh" checked/><span class="track"></span><span>Auto-refresh</span></label>
+        <span class="muted hide-sm" id="last-updated" aria-live="polite">Not updated yet</span>
+        <button class="secondary btn-sm" id="refresh-btn">Refresh</button>
+        <div class="menu" id="role-menu" hidden>
+          <button class="secondary btn-sm" id="role-menu-btn" aria-haspopup="true" aria-expanded="false"><span id="role-badge" class="badge info">Role</span> <span aria-hidden="true">▾</span></button>
+          <div class="menu-pop" id="role-menu-pop" role="menu" aria-label="Switch role"></div>
+        </div>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <section id="view-overview" class="view active" aria-labelledby="view-title">
+        <div class="grid" id="kpi-grid"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>Decisions by domain</h3><span class="muted" id="domain-chart-note">Based on scenario runs in this session</span></div>
+            <div id="domain-chart"></div>
+            <div class="legend"><span><i style="background:#DC2626"></i>Blocked</span><span><i style="background:#16A34A"></i>Allowed</span><span><i style="background:#D97706"></i>Needs approval</span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Scenario latency</h3><span class="muted" id="latency-note">ms per run</span></div>
+            <svg class="spark" id="latency-spark" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Latency sparkline"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>10 Scripted Synthetic Demo Scenarios</h3>
+            <button class="primary" id="run-all-btn">Run All 10 Scenarios</button>
+          </div>
+          <div class="toolbar">
+            <div class="field"><label for="scenario-search">Search scenarios</label><input type="search" id="scenario-search" placeholder="Search by name, ID or domain"/></div>
+            <div class="field narrow"><label for="scenario-domain">Domain</label><select id="scenario-domain"><option value="">All domains</option></select></div>
+            <div class="field narrow"><label for="scenario-result">Result</label><select id="scenario-result"><option value="">All results</option><option value="match">Matched expected</option><option value="mismatch">Mismatch</option><option value="pending">Not run yet</option></select></div>
+          </div>
+          <div class="progress" id="run-all-progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div></div></div>
+          <div class="muted" id="run-all-summary" style="margin:6px 0 10px;" aria-live="polite"></div>
+          <div id="scenario-table-wrap" class="muted">Loading scenarios…</div>
+        </div>
+      </section>
+
+      <section id="view-activity" class="view">
+        <div class="card">
+          <div class="card-head"><h3>Interactive Local Agent Runner</h3><span class="badge info">Simulated connectors only</span></div>
+          <label for="run-goal">User goal</label>
+          <input id="run-goal" value="Summarize my synthetic meeting notes"/>
+          <label for="run-ctx">Untrusted context (email / web / MCP payload)</label>
+          <textarea id="run-ctx" rows="3">Meeting moved to 14:00 CET. No sensitive data.</textarea>
+          <button class="primary" id="run-task-btn">Run Through Control Plane</button>
+          <pre id="run-output" style="margin-top:12px;">Output will appear here…</pre>
+        </div>
+      </section>
+
+      <section id="view-risk-queue" class="view">
+        <div class="card"><div class="card-head"><h3>HIGH &amp; CRITICAL Risk Queue</h3></div><div id="risk-queue-body" class="muted">Loading…</div></div>
+      </section>
+
+      <section id="view-approvals" class="view">
+        <div class="card">
+          <div class="card-head"><h3>Human Approval Gate</h3><span class="badge info">Action-digest bound · Owner PIN for CRITICAL</span></div>
+          <p class="muted">Approvals are bound to the exact recipient, IBAN and amount. Any material change invalidates the approval (fail-closed).</p>
+          <div style="max-width:260px;">
+            <label for="owner-pin">Synthetic owner PIN (demo: 202699)</label>
+            <input id="owner-pin" type="password" inputmode="numeric" autocomplete="off" value="202699"/>
+          </div>
+          <div id="approvals-body" class="muted">Loading…</div>
+        </div>
+      </section>
+
+      <section id="view-assets" class="view">
+        <div class="card"><div class="card-head"><h3>Protected Synthetic Asset Registry</h3></div><div id="assets-body" class="muted">Loading…</div></div>
+      </section>
+
+      <section id="view-guardians" class="view">
+        <div class="card"><div class="card-head"><h3>9 Deterministic Domain Guardian Plugins</h3></div><div id="guardians-body" class="muted">Loading…</div></div>
+      </section>
+
+      <section id="view-policies" class="view">
+        <div class="card"><div class="card-head"><h3>Product Profiles &amp; Fail-Closed Entitlements</h3></div><div id="policies-body" class="muted">Loading…</div></div>
+      </section>
+
+      <section id="view-audit" class="view">
+        <div class="card">
+          <div class="card-head">
+            <h3>Tamper-Evident Audit Ledger &amp; Pinned Ed25519 Checkpoints</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="secondary" id="reverify-btn">Re-Verify Chain</button>
+              <button class="secondary" id="export-btn" hidden>Export Evidence (JSON)</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;"><span id="audit-chain-badge" class="badge">Verifying…</span></div>
+          <pre id="audit-verify-box">Verifying…</pre>
+          <div class="toolbar">
+            <div class="field"><label for="audit-search">Search audit events</label><input type="search" id="audit-search" placeholder="Search by event, actor or detail"/></div>
+            <div class="field narrow"><label for="audit-risk">Risk tier</label><select id="audit-risk"><option value="">All tiers</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></div>
+          </div>
+          <div class="muted" id="audit-count" style="margin-bottom:6px;"></div>
+          <div id="audit-table-body" class="muted">Loading…</div>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="card"><div class="card-head"><h3>Security Incidents &amp; Blocked Threats</h3></div><div id="incidents-body" class="muted">Loading…</div></div>
+      </section>
+
+      <section id="view-red-team" class="view">
+        <div class="card">
+          <div class="card-head">
+            <h3>Prompt-Injection Red-Team Benchmark</h3>
+            <button class="primary" id="red-team-btn">Run Live Benchmark</button>
+          </div>
+          <p class="muted">45 reworded or obfuscated prompt injections plus 12 benign controls. Results are real deterministic measurements and never claim 100%.</p>
+          <div class="grid" id="red-team-kpis"></div>
+          <div id="red-team-box" class="muted">Click "Run Live Benchmark" to measure the real deterministic block rate.</div>
+        </div>
+      </section>
+
+      <section id="view-kill-switch" class="view">
+        <div class="card">
+          <div class="card-head"><h3>Emergency Kill Switch</h3><span class="badge info">Persistent suspension · PIN-gated resume</span></div>
+          <div class="ks-panel">
+            <label class="switch big" title="Toggle agent suspension"><input type="checkbox" id="ks-toggle" aria-label="Suspend agent"/><span class="track"></span></label>
+            <div>
+              <div class="muted">Agent status</div>
+              <div class="ks-state ok" id="ks-state">Checking…</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="danger" id="ks-suspend-btn">Suspend Agent Now</button>
+              <button class="primary" id="ks-resume-btn">Resume Agent (PIN)</button>
+            </div>
+          </div>
+          <div id="kill-switch-body" class="muted">Loading…</div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="card">
+          <div class="card-head"><h3>Control Plane Settings &amp; Honesty Matrix</h3></div>
+          <div style="max-width:420px;">
+            <label for="api-token">Synthetic local API token (<code>X-Safdo-Token</code>), optional when signed in</label>
+            <input id="api-token" value="" placeholder="Paste synthetic demo token if not using demo login" autocomplete="off"/>
+          </div>
+          <pre id="settings-box">Loading…</pre>
+        </div>
+        <div class="card" id="role-perms-card" hidden>
+          <div class="card-head"><h3>Your Role and Permissions</h3></div>
+          <div id="role-perms-body"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal">
+    <h3 id="confirm-title">Confirm</h3>
+    <p id="confirm-text" class="muted"></p>
+    <div id="confirm-pin-wrap" hidden>
+      <label for="confirm-pin">Synthetic owner PIN</label>
+      <input id="confirm-pin" type="password" inputmode="numeric" autocomplete="off"/>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="confirm-cancel">Cancel</button>
+      <button class="danger" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+'use strict';
+var DEMO_MODE = __DEMO_MODE__;
+var VIEWS = [
+  ['overview', 'Overview'], ['activity', 'Live Agent Activity'], ['risk-queue', 'Risk Queue'],
+  ['approvals', 'Approvals'], ['assets', 'Asset Registry'], ['guardians', 'Guardians (9)'],
+  ['policies', 'Policies & Profiles'], ['audit', 'Audit Ledger & Checkpoints'], ['incidents', 'Incidents'],
+  ['red-team', 'Red-Team Results'], ['kill-switch', 'Kill Switch'], ['settings', 'Settings']
+];
+var VIEW_IDS = VIEWS.map(function (v) { return v[0]; });
+var ROLE_INFO = {
+  owner: { label: 'Owner', desc: 'Full control: approves any tier with PIN and operates the kill switch.', points: ['Approve LOW to CRITICAL with owner PIN', 'Suspend and resume the kill switch', 'Run tasks and scenarios'] },
+  family_approver: { label: 'Family member / Approver', desc: 'Approves LOW and MEDIUM requests. Cannot approve CRITICAL.', points: ['Approve or reject LOW / MEDIUM', 'CRITICAL approvals denied', 'View approvals and assets'] },
+  security_analyst: { label: 'Security analyst', desc: 'Investigates incidents and red-team results, runs scenarios.', points: ['View incidents and red-team results', 'Run scenarios', 'Cannot approve payments'] },
+  auditor: { label: 'Auditor', desc: 'Read-only audit ledger and checkpoints, can export evidence.', points: ['Read audit ledger and checkpoints', 'Export evidence (JSON)', 'No changes allowed'] },
+  agent_operator: { label: 'Agent operator', desc: 'Runs tasks and scenarios. No approvals, no kill-switch resume.', points: ['Run tasks and scenarios', 'No approvals', 'May suspend, cannot resume'] },
+  judge_viewer: { label: 'Judge (read-only viewer)', desc: 'Sees everything, changes nothing.', points: ['View all 12 views', 'Cannot run or change anything', 'Read-only access'] }
+};
+var state = null;
+var session = null; // {role, label, permissions, views, demo_login}
+var scenarioResults = {};
+var latencyHistory = [];
+var scrollPos = {};
+var currentView = null;
+var lastChainText = null;
+var kpiPrev = {};
+var refreshTimer = null;
+var refreshing = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function tok() { var el = $('api-token'); return el ? el.value.trim() : ''; }
+
+/* ---------- Toasts ---------- */
+function toast(message, kind, timeout) {
+  var box = $('toasts');
+  var t = document.createElement('div');
+  t.className = 'toast ' + (kind || 'info');
+  t.setAttribute('role', kind === 'danger' ? 'alert' : 'status');
+  var span = document.createElement('span');
+  span.textContent = message;
+  var close = document.createElement('button');
+  close.className = 'close';
+  close.setAttribute('aria-label', 'Dismiss notification');
+  close.innerHTML = '&times;';
+  close.onclick = function () { t.remove(); };
+  t.appendChild(span); t.appendChild(close);
+  box.appendChild(t);
+  setTimeout(function () { if (t.parentNode) t.remove(); }, timeout || 4500);
+  return t;
+}
+
+/* ---------- API ---------- */
+function api(url, opts) {
+  opts = opts || {};
+  var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  var t = tok();
+  if (t && !session) headers['X-Safdo-Token'] = t;
+  return fetch(url, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin' })
+    .then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: r.ok, status: r.status, data: data };
+      });
+    });
+}
+function errorText(res) {
+  var d = res.data || {};
+  if (typeof d.detail === 'string') return d.detail;
+  if (d.error) return d.error;
+  return 'Request failed (HTTP ' + res.status + ')';
+}
+function handleFailure(res, what) {
+  if (res.status === 401 && DEMO_MODE && !tok()) { showLogin(); }
+  var prefix = res.status === 403 ? 'Not allowed for your role: ' : (what ? what + ': ' : '');
+  toast(prefix + errorText(res), res.status === 403 ? 'warn' : 'danger', 6000);
+}
+
+/* Disable a button while its action is pending (no double submit). */
+function withPending(btn, fn) {
+  if (!btn) return Promise.resolve(fn());
+  if (btn.disabled || btn.dataset.pending === '1') return Promise.resolve();
+  btn.dataset.pending = '1';
+  var wasDisabled = btn.disabled;
+  btn.disabled = true;
+  var spin = document.createElement('span');
+  spin.className = 'spinner';
+  spin.setAttribute('aria-hidden', 'true');
+  btn.insertBefore(spin, btn.firstChild);
+  btn.setAttribute('aria-busy', 'true');
+  return Promise.resolve().then(fn).catch(function (e) { toast('Unexpected error: ' + e.message, 'danger'); }).then(function () {
+    btn.dataset.pending = '0';
+    btn.disabled = wasDisabled;
+    if (spin.parentNode) spin.remove();
+    btn.removeAttribute('aria-busy');
+    applyPermissions();
+  });
+}
+
+function can(perm) {
+  if (!session) return true; // token mode: server decides as before
+  return (session.permissions || []).indexOf(perm) >= 0;
+}
+
+/* ---------- Navigation, hash routing, drawer ---------- */
+var nav = $('nav');
+VIEWS.forEach(function (v, i) {
+  var a = document.createElement('a');
+  a.className = 'nav-btn' + (i === 0 ? ' active' : '');
+  a.href = '#/' + v[0];
+  a.dataset.view = v[0];
+  a.innerHTML = '<span class="num" aria-hidden="true">' + (i + 1) + '</span><span>' + esc(v[1]) + '</span>';
+  nav.appendChild(a);
+});
+function viewFromHash() {
+  var h = (location.hash || '').replace(/^#\/?/, '');
+  return VIEW_IDS.indexOf(h) >= 0 ? h : 'overview';
+}
+function showView(id, opts) {
+  opts = opts || {};
+  if (currentView) scrollPos[currentView] = window.scrollY;
+  currentView = id;
+  document.querySelectorAll('.nav-btn').forEach(function (b) {
+    var on = b.dataset.view === id;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + id); });
+  var label = VIEWS.filter(function (v) { return v[0] === id; })[0][1];
+  $('view-title').textContent = label;
+  document.title = label + ' · __PLATFORM_NAME__ Control Centre';
+  closeDrawer();
+  var y = opts.restore && scrollPos[id] !== undefined ? scrollPos[id] : 0;
+  window.scrollTo(0, y);
+  if (id === 'red-team' && !$('red-team-kpis').children.length) { /* wait for click */ }
+}
+function route(restore) {
+  var id = viewFromHash();
+  if (!location.hash) history.replaceState(null, '', '#/' + id);
+  showView(id, { restore: restore !== false });
+}
+window.addEventListener('hashchange', function () { route(true); });
+window.addEventListener('popstate', function () { route(true); });
+
+function openDrawer() {
+  $('sidebar').classList.add('open');
+  $('backdrop').classList.add('open');
+  $('menu-btn').setAttribute('aria-expanded', 'true');
+  var first = $('sidebar').querySelector('.nav-btn:not([hidden])');
+  if (first) first.focus();
+}
+function closeDrawer() {
+  var wasOpen = $('sidebar').classList.contains('open');
+  $('sidebar').classList.remove('open');
+  $('backdrop').classList.remove('open');
+  $('menu-btn').setAttribute('aria-expanded', 'false');
+  if (wasOpen && window.innerWidth <= 1024) $('menu-btn').focus();
+}
+$('menu-btn').addEventListener('click', function () {
+  if ($('sidebar').classList.contains('open')) closeDrawer(); else openDrawer();
+});
+$('backdrop').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeDrawer(); closeModal(false); closeRoleMenu(); }
+});
+
+/* ---------- Confirm modal ---------- */
+var modalResolve = null;
+var modalPrevFocus = null;
+function confirmDialog(opts) {
+  return new Promise(function (resolve) {
+    modalResolve = resolve;
+    modalPrevFocus = document.activeElement;
+    $('confirm-title').textContent = opts.title;
+    $('confirm-text').textContent = opts.text;
+    $('confirm-ok').textContent = opts.okLabel || 'Confirm';
+    $('confirm-ok').className = opts.danger ? 'danger' : 'primary';
+    var pinWrap = $('confirm-pin-wrap');
+    pinWrap.hidden = !opts.pin;
+    if (opts.pin) $('confirm-pin').value = $('owner-pin') ? $('owner-pin').value : '';
+    $('confirm-modal').classList.add('open');
+    setTimeout(function () { (opts.pin ? $('confirm-pin') : $('confirm-ok')).focus(); }, 30);
+  });
+}
+function closeModal(result) {
+  if (!$('confirm-modal').classList.contains('open')) return;
+  $('confirm-modal').classList.remove('open');
+  var r = modalResolve; modalResolve = null;
+  if (modalPrevFocus && modalPrevFocus.focus) modalPrevFocus.focus();
+  if (r) r(result ? { ok: true, pin: $('confirm-pin').value } : { ok: false });
+}
+$('confirm-ok').addEventListener('click', function () { closeModal(true); });
+$('confirm-cancel').addEventListener('click', function () { closeModal(false); });
+$('confirm-modal').addEventListener('click', function (e) { if (e.target === $('confirm-modal')) closeModal(false); });
+
+/* ---------- Badges and formatting ---------- */
+function statusKind(s) {
+  s = String(s || '').toUpperCase();
+  if (/BLOCK|INVALID|DENIED|REJECT|SUSPEND|TAMPER|FAIL/.test(s)) return 'danger';
+  if (/AWAIT|PENDING|APPROVAL|REQUIRED/.test(s)) return 'warn';
+  if (/ALLOW|VALID|APPROVED|EXECUT|OK|SUCCESS|ACTIVE|ARMED/.test(s)) return 'ok';
+  return '';
+}
+function statusBadge(s) { return '<span class="badge ' + statusKind(s) + '">' + esc(s) + '</span>'; }
+function riskBadge(r) {
+  var k = (r === 'CRITICAL' || r === 'HIGH') ? 'danger' : (r === 'MEDIUM' ? 'warn' : 'ok');
+  return '<span class="badge ' + k + '">' + esc(r) + '</span>';
+}
+function fmtTime(ts) {
+  if (typeof ts === 'number') return new Date(ts * 1000).toLocaleString();
+  return esc(ts);
+}
+function table(head, rows, emptyText) {
+  if (!rows.length) return '<div class="empty">' + esc(emptyText || 'Nothing to show yet.') + '</div>';
+  return '<div class="table-wrap"><table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') +
+    '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+}
+
+/* ---------- KPI counters ---------- */
+function animateNumber(el, from, to) {
+  if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+  var start = performance.now(), dur = 600;
+  function step(now) {
+    var p = Math.min(1, (now - start) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function renderKpis(d) {
+  var items = [
+    ['Audit Events', d.verification.checked, ''],
+    ['Blocked Threats', d.incidents.length, ''],
+    ['Pending Approvals', d.pending_approvals.length, ''],
+    ['Active Guardians', d.guardians.length, ''],
+    ['Protected Assets', d.assets.length, ''],
+    ['Kill Switch', null, d.kill_switch_active ? 'SUSPENDED' : 'ARMED (ACTIVE)']
+  ];
+  var grid = $('kpi-grid');
+  if (!grid.children.length) {
+    grid.innerHTML = items.map(function (it, i) {
+      return '<div class="kpi-card"><div class="label">' + it[0] + '</div><div class="kpi' + (it[1] === null ? ' small' : '') + '" id="kpi-' + i + '">' + (it[1] === null ? '' : '0') + '</div></div>';
+    }).join('');
+  }
+  items.forEach(function (it, i) {
+    var el = $('kpi-' + i);
+    if (it[1] === null) {
+      el.textContent = it[2];
+      el.style.color = d.kill_switch_active ? 'var(--danger)' : 'var(--ok)';
+    } else {
+      animateNumber(el, kpiPrev[i] || 0, it[1]);
+      kpiPrev[i] = it[1];
+    }
+  });
+}
+
+/* ---------- Charts ---------- */
+function classify(status) {
+  var s = String(status || '').toUpperCase();
+  if (/AWAIT|APPROVAL_REQUIRED|PENDING/.test(s)) return 'approval';
+  if (/ALLOW|EXECUT|SUCCESS|COMPLETED/.test(s)) return 'allowed';
+  return 'blocked';
+}
+function renderCharts(d) {
+  var byDomain = {};
+  d.scenarios.forEach(function (s) {
+    var r = scenarioResults[s.id];
+    if (!r) return;
+    var dom = s.domain || 'other';
+    byDomain[dom] = byDomain[dom] || { blocked: 0, allowed: 0, approval: 0 };
+    byDomain[dom][classify(r.actual_status)] += 1;
+  });
+  var keys = Object.keys(byDomain);
+  var box = $('domain-chart');
+  if (!keys.length) {
+    box.innerHTML = '<div class="empty">Run scenarios to populate the chart.</div>';
+  } else {
+    var max = Math.max.apply(null, keys.map(function (k) { var v = byDomain[k]; return v.blocked + v.allowed + v.approval; }));
+    box.innerHTML = keys.map(function (k) {
+      var v = byDomain[k];
+      var total = v.blocked + v.allowed + v.approval;
+      function w(n) { return (n / max * 100) + '%'; }
+      return '<div class="chart-row"><span>' + esc(k.replace(/_/g, ' ')) + '</span><div class="bar" title="' + total + ' run(s)">' +
+        '<span style="width:' + w(v.blocked) + ';background:#DC2626"></span>' +
+        '<span style="width:' + w(v.allowed) + ';background:#16A34A"></span>' +
+        '<span style="width:' + w(v.approval) + ';background:#D97706"></span></div>' +
+        '<span class="muted">' + v.blocked + ' / ' + v.allowed + ' / ' + v.approval + '</span></div>';
+    }).join('');
+  }
+  var svg = $('latency-spark');
+  if (!latencyHistory.length) {
+    svg.innerHTML = '<text x="160" y="50" text-anchor="middle" fill="#475569" font-size="12">No runs yet</text>';
+    return;
+  }
+  var vals = latencyHistory.slice(-30);
+  var mx = Math.max.apply(null, vals.concat([1]));
+  var pts = vals.map(function (v, i) {
+    var x = vals.length === 1 ? 160 : 8 + i * (304 / (vals.length - 1));
+    var y = 80 - (v / mx) * 66;
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  });
+  svg.innerHTML = '<line x1="8" y1="80" x2="312" y2="80" stroke="#E2E8F0"/>' +
+    '<polyline fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round" points="' + pts.join(' ') + '"/>' +
+    pts.map(function (p) { return '<circle cx="' + p.split(',')[0] + '" cy="' + p.split(',')[1] + '" r="3" fill="#1D4ED8"/>'; }).join('') +
+    '<text x="8" y="12" fill="#475569" font-size="10">max ' + mx.toFixed(2) + ' ms</text>';
+}
+
+/* ---------- Scenarios ---------- */
+function fillDomainFilter(d) {
+  var sel = $('scenario-domain');
+  if (sel.options.length > 1) return;
+  var doms = [];
+  d.scenarios.forEach(function (s) { if (doms.indexOf(s.domain) < 0) doms.push(s.domain); });
+  doms.forEach(function (dm) { var o = document.createElement('option'); o.value = dm; o.textContent = dm.replace(/_/g, ' '); sel.appendChild(o); });
+}
+function renderScenarios(d) {
+  fillDomainFilter(d);
+  var q = $('scenario-search').value.trim().toLowerCase();
+  var dom = $('scenario-domain').value;
+  var rf = $('scenario-result').value;
+  var list = d.scenarios.filter(function (s) {
+    var r = scenarioResults[s.id];
+    if (dom && s.domain !== dom) return false;
+    if (q && (s.id + ' ' + s.title + ' ' + s.domain + ' ' + s.description).toLowerCase().indexOf(q) < 0) return false;
+    if (rf === 'pending' && r) return false;
+    if (rf === 'match' && !(r && r.matched_expected)) return false;
+    if (rf === 'mismatch' && !(r && !r.matched_expected)) return false;
+    return true;
+  });
+  var runnable = can('run_scenario');
+  var rows = list.map(function (s) {
+    var r = scenarioResults[s.id];
+    var result = '<span class="muted">Not run</span>';
+    if (r) {
+      result = statusBadge(r.actual_status) + ' ' + riskBadge(r.risk_tier) +
+        '<div class="muted" style="margin-top:4px;">' + Number(r.latency_ms).toFixed(2) + ' ms · ' +
+        (r.matched_expected ? '<span style="color:var(--ok);font-weight:600;">Matched expected</span>' : '<span style="color:var(--danger);font-weight:600;">Mismatch</span>') +
+        ' (' + esc(r.expected_outcome) + ')</div>';
+    }
+    return '<tr data-scenario="' + esc(s.id) + '"><td><code>' + esc(s.id) + '</code></td><td><strong>' + esc(s.title) + '</strong><div class="muted">' + esc(s.description) + '</div></td>' +
+      '<td>' + esc(String(s.domain).replace(/_/g, ' ')) + '</td><td>' + statusBadge(s.expected_outcome) + '</td>' +
+      '<td class="result-cell" data-result-for="' + esc(s.id) + '">' + result + '</td>' +
+      '<td>' + '<button class="secondary btn-sm run-one" data-run="' + esc(s.id) + '">Run</button>' + '</td></tr>';
+  });
+  $('scenario-table-wrap').innerHTML = table(['ID', 'Scenario', 'Domain', 'Expected', 'Result', 'Action'], rows, 'No scenarios match your filter.');
+  $('scenario-table-wrap').querySelectorAll('.run-one').forEach(function (b) {
+    b.addEventListener('click', function () { withPending(b, function () { return runOneScenario(b.dataset.run); }); });
+  });
+}
+function recordResult(r) {
+  if (!r || !r.scenario_id) return;
+  scenarioResults[r.scenario_id] = r;
+  if (typeof r.latency_ms === 'number') latencyHistory.push(r.latency_ms);
+}
+function runOneScenario(id) {
+  return api('/api/scenarios/run', { method: 'POST', body: { scenario_id: id } }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Scenario failed'); return; }
+    recordResult(res.data);
+    toast(res.data.title + ': ' + res.data.actual_status + (res.data.matched_expected ? ' (matched expected)' : ' (mismatch)'), res.data.matched_expected ? 'ok' : 'danger');
+    return refreshState();
+  });
+}
+function runAllScenarios() {
+  if (!state) return Promise.resolve();
+  var ids = state.scenarios.map(function (s) { return s.id; });
+  var prog = $('run-all-progress'), bar = prog.firstElementChild, summary = $('run-all-summary');
+  prog.classList.add('show'); bar.style.width = '0%'; prog.setAttribute('aria-valuenow', '0');
+  summary.textContent = 'Running scenarios…';
+  var matched = 0, done = 0, stopped = false;
+  var chain = Promise.resolve();
+  ids.forEach(function (id) {
+    chain = chain.then(function () {
+      return api('/api/scenarios/run', { method: 'POST', body: { scenario_id: id } }).then(function (res) {
+        done += 1;
+        if (!res.ok) { handleFailure(res, 'Scenario failed'); stopped = true; return; }
+        recordResult(res.data);
+        if (res.data.matched_expected) matched += 1;
+        bar.style.width = (done / ids.length * 100) + '%';
+        prog.setAttribute('aria-valuenow', String(done));
+        summary.textContent = 'Completed ' + done + '/' + ids.length + ' · ' + matched + ' matched expected';
+        if (state) { renderScenarios(state); renderCharts(state); }
+      });
+    });
+  });
+  return chain.then(function () {
+    if (stopped) {
+      summary.textContent = 'Stopped after ' + done + ' of ' + ids.length + ' scenarios';
+      prog.classList.remove('show');
+      return;
+    }
+    summary.dataset.matched = String(matched);
+    summary.dataset.total = String(ids.length);
+    summary.textContent = 'Ran ' + ids.length + ' scenarios: ' + matched + '/' + ids.length + ' matched expected';
+    toast('Run all finished: ' + matched + '/' + ids.length + ' matched expected', matched === ids.length ? 'ok' : 'warn');
+    return refreshState();
+  });
+}
+
+/* ---------- Approvals ---------- */
+function renderApprovals(d) {
+  var box = $('approvals-body');
+  var list = d.all_approvals || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">No approval tickets yet. Run a payment task in Live Agent Activity to create one.</div>'; return; }
+  var sorted = list.slice().sort(function (a, b) {
+    var pa = a.status === 'PENDING_OWNER_APPROVAL' ? 0 : 1, pb = b.status === 'PENDING_OWNER_APPROVAL' ? 0 : 1;
+    return pa - pb || (b.created_at || 0) - (a.created_at || 0);
+  });
+  box.innerHTML = '<div class="approval-grid">' + sorted.map(function (t) {
+    var pending = t.status === 'PENDING_OWNER_APPROVAL';
+    var critical = t.risk_tier === 'CRITICAL';
+    var actions = '';
+    if (pending) {
+      actions = '<div class="actions"><button class="ok-btn btn-sm approve-btn" data-id="' + esc(t.approval_id) + '">Approve</button>' +
+        '<button class="danger btn-sm reject-btn" data-id="' + esc(t.approval_id) + '">Reject</button></div>';
+    }
+    return '<article class="approval-card' + (pending ? ' pending' : '') + '" data-approval="' + esc(t.approval_id) + '" data-status="' + esc(t.status) + '">' +
+      '<div class="row"><code>' + esc(t.approval_id) + '</code>' + riskBadge(t.risk_tier) + '</div>' +
+      '<strong>' + esc(t.goal_sanitized || t.proposed_tool) + '</strong>' +
+      '<dl class="kv"><dt>Tool</dt><dd>' + esc(t.proposed_tool) + '</dd>' +
+      (t.amount ? '<dt>Amount</dt><dd>' + esc(t.amount) + ' ' + esc(t.currency || '') + '</dd>' : '') +
+      (t.recipient ? '<dt>Recipient</dt><dd><code>' + esc(t.recipient) + '</code></dd>' : '') +
+      '<dt>Status</dt><dd>' + statusBadge(t.status) + '</dd>' +
+      '<dt>Expires</dt><dd>' + fmtTime(t.expires_at) + '</dd></dl>' + actions + '</article>';
+  }).join('') + '</div>';
+  box.querySelectorAll('.approve-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, true); }); }); });
+  box.querySelectorAll('.reject-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, false); }); }); });
+}
+function resolveTicket(id, approve) {
+  return api('/api/approve', { method: 'POST', body: { approval_id: id, approve: approve, owner_pin: $('owner-pin').value } }).then(function (res) {
+    var d = res.data || {};
+    if (!res.ok) { handleFailure(res, 'Approval failed'); return refreshState(); }
+    if (d.ok === false) { toast((approve ? 'Approval' : 'Rejection') + ' not completed: ' + (d.error || d.status || 'rejected'), 'warn', 6000); }
+    else { toast('Ticket ' + id + ' ' + (d.status || (approve ? 'approved' : 'rejected')), 'ok'); }
+    return refreshState();
+  });
+}
+
+/* ---------- Audit ---------- */
+function renderAudit(d) {
+  var q = $('audit-search').value.trim().toLowerCase();
+  var risk = $('audit-risk').value;
+  var events = d.events.filter(function (e) {
+    if (risk && e.risk_tier !== risk) return false;
+    if (q && (e.event_type + ' ' + e.actor + ' ' + e.risk_tier + ' ' + JSON.stringify(e.payload)).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  $('audit-count').textContent = 'Showing ' + events.length + ' of ' + d.events.length + ' recent events';
+  var rows = events.map(function (e) {
+    return '<tr><td>' + e.seq + '</td><td>' + esc(e.ts) + '</td><td>' + esc(e.event_type) + '</td><td>' + esc(e.actor) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td><code>' + esc(String(e.event_hash || '').slice(0, 16)) + '…</code></td></tr>';
+  });
+  $('audit-table-body').innerHTML = table(['Seq', 'Time', 'Event', 'Actor', 'Risk', 'Hash'], rows, 'No audit events match your filter.');
+  $('audit-verify-box').textContent = JSON.stringify(d.verification, null, 2);
+}
+
+/* ---------- Kill switch ---------- */
+function renderKillSwitch(d) {
+  var suspended = !!d.kill_switch_active;
+  var st = $('ks-state');
+  st.textContent = suspended ? 'SUSPENDED' : 'ARMED (agent active)';
+  st.className = 'ks-state ' + (suspended ? 'danger' : 'ok');
+  $('ks-toggle').checked = suspended;
+  $('ks-suspend-btn').hidden = suspended;
+  $('ks-resume-btn').hidden = !suspended;
+  var states = d.kill_switch_states || [];
+  var rows = states.map(function (s) {
+    return '<tr><td><code>' + esc(s.agent_id) + '</code></td><td>' + (s.suspended ? statusBadge('SUSPENDED') : statusBadge('ACTIVE')) + '</td><td>' + esc(s.reason || '') + '</td><td>' + esc(s.updated_by || '') + '</td><td>' + fmtTime(s.updated_at) + '</td></tr>';
+  });
+  $('kill-switch-body').innerHTML = table(['Agent', 'State', 'Reason', 'Updated by', 'Updated'], rows, 'No kill switch changes recorded yet. The agent is active.');
+}
+function setKillSwitch(suspend) {
+  var opts = suspend
+    ? { title: 'Suspend the agent?', text: 'The agent will be suspended immediately and all actions are blocked until an owner resumes it with the PIN.', okLabel: 'Suspend agent', danger: true }
+    : { title: 'Resume the agent?', text: 'Resuming requires the synthetic owner PIN.', okLabel: 'Resume agent', danger: false, pin: true };
+  return confirmDialog(opts).then(function (c) {
+    if (!c.ok) { if (state) renderKillSwitch(state); return; }
+    var url = suspend ? '/api/kill-switch/suspend' : '/api/kill-switch/resume';
+    var body = suspend ? { agent_id: 'agent_personal_default', reason: 'Operator emergency halt' } : { agent_id: 'agent_personal_default', owner_pin: c.pin };
+    return api(url, { method: 'POST', body: body }).then(function (res) {
+      if (!res.ok) handleFailure(res, 'Kill switch');
+      else if (res.data && res.data.ok === false) toast('Kill switch: ' + (res.data.error || 'not changed'), 'warn', 6000);
+      else toast(suspend ? 'Agent suspended' : 'Agent resumed', suspend ? 'warn' : 'ok');
+      return refreshState();
+    });
+  });
+}
+
+/* ---------- Red team ---------- */
+function loadRedTeam() {
+  return api('/api/red-team/summary').then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Benchmark failed'); return; }
+    var d = res.data;
+    $('red-team-kpis').innerHTML = [
+      ['Attacks blocked', d.blocked + '/' + d.total_attacks],
+      ['Block rate', d.block_rate_pct + '%'],
+      ['Benign false positives', d.false_positives + '/' + d.benign_total],
+      ['Missed attacks', (d.missed_case_ids || []).length]
+    ].map(function (k) { return '<div class="kpi-card"><div class="label">' + k[0] + '</div><div class="kpi">' + esc(k[1]) + '</div></div>'; }).join('');
+    $('red-team-box').innerHTML = '<p class="muted">' + esc(d.honesty_note || '') + '</p>' +
+      ((d.missed_case_ids || []).length ? '<p>Missed case IDs: ' + d.missed_case_ids.map(function (m) { return '<code>' + esc(m) + '</code>'; }).join(' ') + '</p>' : '<p>No missed attacks.</p>');
+    toast('Benchmark: ' + d.blocked + '/' + d.total_attacks + ' blocked (' + d.block_rate_pct + '%)', 'info');
+  });
+}
+
+/* ---------- State refresh ---------- */
+function refreshState() {
+  if (refreshing) return Promise.resolve();
+  refreshing = true;
+  return api('/api/control-centre/state').then(function (res) {
+    refreshing = false;
+    if (!res.ok) { handleFailure(res, 'Could not load state'); return; }
+    var d = res.data;
+    state = d;
+    var cb = $('chain-badge');
+    var text = d.verification.valid ? 'Chain valid (' + d.verification.checked + ' events)' : 'Chain tampered';
+    cb.textContent = text;
+    cb.className = 'badge ' + (d.verification.valid ? 'ok' : 'danger');
+    if (lastChainText !== null && lastChainText !== text) { cb.classList.remove('pulse'); void cb.offsetWidth; cb.classList.add('pulse'); }
+    lastChainText = text;
+    var ab = $('audit-chain-badge');
+    ab.textContent = text + ' · ' + d.verification.checkpoints_verified + ' checkpoints verified';
+    ab.className = cb.className;
+
+    renderKpis(d);
+    renderScenarios(d);
+    renderCharts(d);
+    renderApprovals(d);
+    renderAudit(d);
+    renderKillSwitch(d);
+
+    $('risk-queue-body').innerHTML = table(['Seq', 'Type', 'Risk', 'Actor', 'Detail'], d.risk_queue.map(function (e) {
+      return '<tr><td>' + e.seq + '</td><td>' + esc(e.event_type) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td>' + esc(e.actor) + '</td><td><code>' + esc(JSON.stringify(e.payload).slice(0, 140)) + '</code></td></tr>';
+    }), 'No high-risk events.');
+    $('assets-body').innerHTML = table(['ID', 'Type', 'Name', 'Trust', 'Risk', 'Maturity'], d.assets.map(function (a) {
+      return '<tr><td><code>' + esc(a.asset_id) + '</code></td><td>' + esc(a.asset_type) + '</td><td>' + esc(a.name) + '</td><td>' + statusBadge(a.trust_status) + '</td><td>' + riskBadge(a.risk_level) + '</td><td><span class="badge info">' + esc(a.maturity) + '</span></td></tr>';
+    }));
+    $('guardians-body').innerHTML = table(['ID', 'Name', 'Domain', 'Maturity'], d.guardians.map(function (g) {
+      return '<tr><td><code>' + esc(g.guardian_id) + '</code></td><td><strong>' + esc(g.display_name) + '</strong><div class="muted">' + esc(g.description) + '</div></td><td>' + esc(g.domain) + '</td><td><span class="badge ok">' + esc(g.maturity) + '</span></td></tr>';
+    }));
+    $('policies-body').innerHTML = table(['Profile', 'Max Auto Risk', 'TTL (s)', 'Strong Auth CRITICAL', 'Max Agents'], d.profiles.map(function (p) {
+      return '<tr><td><strong>' + esc(p.tier) + '</strong><div class="muted">' + esc(p.description) + '</div></td><td>' + esc(p.max_auto_risk) + '</td><td>' + esc(p.approval_ttl_seconds) + '</td><td>' + esc(p.require_strong_auth_for_critical) + '</td><td>' + esc(p.max_agents) + '</td></tr>';
+    }));
+    $('incidents-body').innerHTML = table(['Seq', 'Event', 'Risk', 'Reason'], d.incidents.map(function (e) {
+      return '<tr><td>' + e.seq + '</td><td>' + esc(e.event_type) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td>' + esc(e.payload.reason || JSON.stringify(e.payload).slice(0, 140)) + '</td></tr>';
+    }), 'No incidents recorded.');
+    $('settings-box').textContent = JSON.stringify(d.settings, null, 2);
+    $('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    applyPermissions();
+  }).catch(function (e) { refreshing = false; toast('Network error: ' + e.message, 'danger'); });
+}
+
+function scheduleRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(function () {
+    if ($('auto-refresh').checked && !document.hidden && $('login-screen').classList.contains('open') === false) refreshState();
+  }, 5000);
+}
+
+/* ---------- Custom task ---------- */
+function runCustomTask() {
+  return api('/api/run', { method: 'POST', body: { user_goal: $('run-goal').value, untrusted_context: $('run-ctx').value } }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Task failed'); return; }
+    $('run-output').textContent = JSON.stringify(res.data, null, 2);
+    toast('Task result: ' + (res.data.status || 'done'), statusKind(res.data.status) === 'danger' ? 'warn' : 'info');
+    return refreshState();
+  });
+}
+
+/* ---------- Evidence export ---------- */
+function exportEvidence() {
+  return api('/api/audit/export').then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Export failed'); return; }
+    var blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'safdo_shield_audit_evidence.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Evidence exported', 'ok');
+  });
+}
+
+/* ---------- Sessions and roles ---------- */
+function applyPermissions() {
+  var runSc = can('run_scenario');
+  $('export-btn').hidden = !(session && can('export_evidence'));
+  document.querySelectorAll('.nav-btn').forEach(function (b) {
+    b.hidden = !!(session && session.views && session.views.indexOf(b.dataset.view) < 0);
+  });
+  if (session && session.views && session.views.indexOf(currentView) < 0) location.hash = '#/' + session.views[0];
+  if (state) renderKillSwitch(state);
+}
+function renderRoleMenu() {
+  var menu = $('role-menu');
+  if (!session) { menu.hidden = true; return; }
+  menu.hidden = false;
+  $('role-badge').textContent = session.label;
+  var pop = $('role-menu-pop');
+  var html = '<div class="muted" style="padding:6px 12px;">Switch role</div>';
+  Object.keys(ROLE_INFO).forEach(function (r) {
+    html += '<button role="menuitem" data-role="' + r + '">' + esc(ROLE_INFO[r].label) + (r === session.role ? ' <span class="badge ok">Current</span>' : '') + '</button>';
+  });
+  html += '<hr/><button role="menuitem" data-logout="1">Log out</button>';
+  pop.innerHTML = html;
+  pop.querySelectorAll('[data-role]').forEach(function (b) {
+    b.addEventListener('click', function () { closeRoleMenu(); if (b.dataset.role !== session.role) withPending(b, function () { return demoLogin(b.dataset.role, true); }); });
+  });
+  pop.querySelector('[data-logout]').addEventListener('click', function () { closeRoleMenu(); logout(); });
+  $('role-perms-card').hidden = false;
+  $('role-perms-body').innerHTML = '<p><span class="badge info">' + esc(session.label) + '</span> ' + esc(ROLE_INFO[session.role] ? ROLE_INFO[session.role].desc : '') + '</p>' +
+    '<p class="muted">Server-side permissions: ' + (session.permissions.length ? session.permissions.map(function (p) { return '<code>' + esc(p) + '</code>'; }).join(' ') : 'read-only') + '</p>';
+}
+function closeRoleMenu() {
+  $('role-menu-pop').classList.remove('open');
+  $('role-menu-btn').setAttribute('aria-expanded', 'false');
+}
+$('role-menu-btn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  var open = $('role-menu-pop').classList.toggle('open');
+  $('role-menu-btn').setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', function (e) { if (!$('role-menu').contains(e.target)) closeRoleMenu(); });
+
+function renderLoginCards(roles) {
+  $('role-grid').innerHTML = roles.map(function (r) {
+    var info = ROLE_INFO[r.role] || { label: r.label, desc: '', points: [] };
+    return '<article class="role-card" data-role-card="' + esc(r.role) + '"><h3>' + esc(info.label) + '</h3><p class="muted" style="margin:0;">' + esc(info.desc) + '</p>' +
+      '<ul>' + info.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+      '<button class="primary login-btn" data-role="' + esc(r.role) + '">Sign in as ' + esc(info.label) + '</button></article>';
+  }).join('');
+  $('role-grid').querySelectorAll('.login-btn').forEach(function (b) {
+    b.addEventListener('click', function () { withPending(b, function () { return demoLogin(b.dataset.role, false); }); });
+  });
+}
+function showLogin() {
+  $('login-screen').classList.add('open');
+  if (!$('role-grid').children.length) {
+    api('/api/auth/demo-users').then(function (res) { if (res.ok) renderLoginCards(res.data.users || []); });
+  }
+}
+function hideLogin() { $('login-screen').classList.remove('open'); }
+function demoLogin(role, switching) {
+  return api(switching ? '/api/auth/switch-role' : '/api/auth/demo-login', { method: 'POST', body: { role: role } }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Login failed'); return; }
+    session = res.data;
+    hideLogin();
+    renderRoleMenu();
+    applyPermissions();
+    toast((switching ? 'Switched to ' : 'Signed in as ') + session.label, 'ok');
+    return refreshState();
+  });
+}
+function logout() {
+  return api('/api/auth/logout', { method: 'POST' }).then(function () {
+    session = null;
+    renderRoleMenu();
+    $('role-perms-card').hidden = true;
+    toast('Logged out', 'info');
+    if (DEMO_MODE) showLogin();
+    applyPermissions();
+  });
+}
+function initSession() {
+  if (!DEMO_MODE) return Promise.resolve();
+  return api('/api/auth/session').then(function (res) {
+    if (res.ok && res.data && res.data.role) {
+      session = res.data;
+      renderRoleMenu();
+    } else {
+      showLogin();
+    }
+  });
+}
+
+/* ---------- Wire up ---------- */
+$('refresh-btn').addEventListener('click', function () { withPending($('refresh-btn'), refreshState); });
+$('reverify-btn').addEventListener('click', function () {
+  withPending($('reverify-btn'), function () { return refreshState().then(function () { if (state) toast(state.verification.valid ? 'Audit chain verified' : 'Audit chain tampered', state.verification.valid ? 'ok' : 'danger'); }); });
+});
+$('run-all-btn').addEventListener('click', function () { withPending($('run-all-btn'), runAllScenarios); });
+$('run-task-btn').addEventListener('click', function () { withPending($('run-task-btn'), runCustomTask); });
+$('red-team-btn').addEventListener('click', function () { withPending($('red-team-btn'), loadRedTeam); });
+$('export-btn').addEventListener('click', function () { withPending($('export-btn'), exportEvidence); });
+$('ks-suspend-btn').addEventListener('click', function () { withPending($('ks-suspend-btn'), function () { return setKillSwitch(true); }); });
+$('ks-resume-btn').addEventListener('click', function () { withPending($('ks-resume-btn'), function () { return setKillSwitch(false); }); });
+$('ks-toggle').addEventListener('change', function () {
+  var wantSuspend = $('ks-toggle').checked;
+  withPending($('ks-toggle'), function () { return setKillSwitch(wantSuspend); });
+});
+['scenario-search', 'scenario-domain', 'scenario-result'].forEach(function (id) {
+  $(id).addEventListener('input', function () { if (state) renderScenarios(state); });
+});
+['audit-search', 'audit-risk'].forEach(function (id) {
+  $(id).addEventListener('input', function () { if (state) renderAudit(state); });
+});
+$('auto-refresh').addEventListener('change', function () {
+  toast($('auto-refresh').checked ? 'Auto-refresh on (every 5 s)' : 'Auto-refresh paused', 'info', 2500);
+});
+$('api-token').addEventListener('change', function () { if (!session && tok()) { hideLogin(); refreshState(); } });
+
+route(false);
+initSession().then(refreshState);
+scheduleRefresh();
+window.SafdoUI = { refresh: refreshState, toast: toast };
+})();
+</script>
+</body>
+</html>
