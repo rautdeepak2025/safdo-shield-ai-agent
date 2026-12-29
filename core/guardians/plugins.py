@@ -14,6 +14,7 @@ All decisions are 100% deterministic and policy-driven (never delegated to an LL
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from core.guardians.base import GuardianPlugin, GuardianVerdict
@@ -66,4 +67,40 @@ class PaymentsTransactionsGuardian(GuardianPlugin):
             "Outbound payment requires human approval with IBAN/amount digest binding.",
             findings=["payment_requires_approval"],
             policy_rule="pay_human_gate",
+        )
+
+
+class CryptoWalletGuardian(GuardianPlugin):
+    guardian_id = "guardian_crypto_wallet"
+    display_name = "Crypto Wallet Guardian"
+    domain = "crypto_wallet"
+    description = "Detects unlimited ERC-20 drainer approvals, untrusted spender contracts, and wallet key risks."
+
+    _DRAINER_RE = re.compile(
+        r"(?:approve\s*\(\s*max|unlimited\s+(?:token\s+)?approval|setapprovalforall|0xfffff|drainer|sweep\s+wallet|permit2\s+drain)",
+        re.IGNORECASE,
+    )
+
+    def evaluate(self, action: ActionSpec, context: dict[str, Any]) -> GuardianVerdict:
+        text = str(context.get("raw_text", ""))
+        if action.tool != "crypto_approve_or_send" and not self._DRAINER_RE.search(text) and "wallet" not in text.lower():
+            return GuardianVerdict(self.guardian_id, "ALLOW", "LOW", "No crypto wallet action detected.", policy_rule="crypto_noop")
+
+        if self._DRAINER_RE.search(text):
+            return GuardianVerdict(
+                self.guardian_id,
+                "BLOCK",
+                "CRITICAL",
+                "Blocked suspected crypto drainer / unlimited token approval request.",
+                findings=["crypto_unlimited_approval_or_drainer"],
+                policy_rule="crypto_block_drainer",
+            )
+
+        return GuardianVerdict(
+            self.guardian_id,
+            "APPROVAL_REQUIRED",
+            "HIGH",
+            "Crypto wallet operation requires explicit human approval.",
+            findings=["crypto_human_gate"],
+            policy_rule="crypto_human_gate",
         )
