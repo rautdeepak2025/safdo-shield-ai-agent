@@ -2,7 +2,7 @@
 **Competition:** Dubai Chamber of Digital Economy — Create AI Agents Championship (Submission Deadline: **4 January 2027**)  
 **Category:** **Best Personal AI Agent** · **Founder:** Deepak Raut (`rautdeepak2025@gmail.com`)  
 **Official Award Force Portal:** https://create-ai-agents-championship.awardsplatform.com/auth/login/yAPxvKdo  
-**GitHub Repository:** https://github.com/rautdeepak2025/sovereign-pulse-ai-agent
+**GitHub Repository:** https://github.com/rautdeepak2025/safdo-shield-ai-agent
 
 ---
 
@@ -52,5 +52,5 @@
     - Deterministic prompt-injection rules catch known injection & exfiltration patterns; novel obfuscated social engineering still relies on the mandatory Human Approval Gate on all external actions.
     - Judge sandbox uses simulated inbox/payment triggers so judges can verify end-to-end logic safely without connecting live bank credentials.
 13. **Links:**
-    - GitHub Repo: https://github.com/rautdeepak2025/sovereign-pulse-ai-agent
-    - Live Zero-Install Judge Sandbox (scheduled after 19:00 Stockholm): https://rautdeepak2025.github.io/sovereign-pulse-ai-agent/
+    - GitHub Repo: https://github.com/rautdeepak2025/safdo-shield-ai-agent
+    - Live Zero-Install Judge Sandbox (scheduled after 19:00 Stockholm): https://rautdeepak2025.github.io/safdo-shield-ai-agent/

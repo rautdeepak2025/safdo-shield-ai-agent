@@ -17,7 +17,7 @@ Safdo Shield AI is designed to run **local-first** with zero paid cloud dependen
 
 ## 2. GitHub Pages — Zero-Install Static Judge Demo (Recommended for Judges)
 - **Cost:** Free
-- **Live URL:** `https://rautdeepak2025.github.io/sovereign-pulse-ai-agent/`
+- **Live URL:** `https://rautdeepak2025.github.io/safdo-shield-ai-agent/`
 - **Source:** `docs/` folder on `main` (`docs/index.html` client-side replay of the 10 scenarios recorded from real local engine outputs, clearly labeled as a recorded replay, plus `docs/pitch_deck.html`).
 
 ## 3. Hugging Face Spaces — Free Live Docker Backend
