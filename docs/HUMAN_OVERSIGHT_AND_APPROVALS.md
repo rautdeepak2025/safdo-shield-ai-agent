@@ -88,3 +88,20 @@ The kill switch stops all agent actions at once. It is designed to persist acros
 
 - Human approval helps only if the preview is clear and truthful. Previews are generated from the bound action details, not from the model's description.
 - People can approve by mistake. Binding, re-checks, strong auth for critical actions and the audit trail reduce the damage and make it visible.
+
+## 10. Roles and demo login
+
+Status: IMPLEMENTED AND TESTED.
+
+When the app runs with `DEMO_MODE=1`, the control centre opens with a login screen that lists six synthetic demo users. Each has a one-click "Sign in as ..." button and no password. Demo users, synthetic only.
+
+| Role | Can do | Cannot do |
+|---|---|---|
+| Owner | Everything, including CRITICAL approvals with the owner PIN and the kill switch | Nothing restricted |
+| Family member / Approver | Approve or reject LOW and MEDIUM requests | Approve CRITICAL |
+| Security analyst | View incidents and red-team results, run scenarios | Approve payments or any approval |
+| Auditor | Read the audit ledger and checkpoints, export evidence | Change anything |
+| Agent operator | Run tasks and scenarios, suspend the kill switch | Approvals, resume the kill switch |
+| Judge (read-only viewer) | See all 12 views | Change or run anything |
+
+Permissions are enforced on the server for every mutating endpoint (`core/rbac.py`), not only by hiding buttons. A forbidden action returns HTTP 403 and is written to the audit ledger. Sessions are short-lived (30 minutes), HMAC-signed with a random per-process key, and stored in an HttpOnly, SameSite=Strict cookie. Logins, role switches, logouts and denied actions are recorded in the audit ledger. With `DEMO_MODE` off, the demo login endpoints return 404. The existing `X-Safdo-Token` path keeps full local access for the API and tests.

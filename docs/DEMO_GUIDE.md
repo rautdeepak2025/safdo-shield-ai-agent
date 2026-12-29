@@ -65,3 +65,15 @@ The ten scenarios are described in `DEMO_SCENARIOS.md`. For the 2-minute demo vi
 
 - If Ollama is not running, continue with the deterministic fallback and say so.
 - If a scenario does not behave as expected, do not edit the recording to hide it. Fix the issue, or show it and explain the limitation.
+
+## 6. Roles and demo login
+
+Status: IMPLEMENTED AND TESTED.
+
+1. Open the control centre in demo mode. The login screen shows six role cards labelled "Demo users, synthetic only".
+2. Click "Sign in as Owner" to show the full control centre. The role badge in the header opens a "Switch role" menu and a log out action.
+3. Switch to "Judge (read-only viewer)" and click "Run All 10 Scenarios". The server returns 403 and a toast says the role is not allowed.
+4. Switch to "Family member / Approver" to show that LOW and MEDIUM approvals are possible while CRITICAL approvals are refused.
+5. Switch to "Auditor" and open the Audit Ledger to export evidence as JSON.
+
+The static judge demo (`docs/index.html`) includes a role switcher that shows which views and actions each role has. It is a recorded replay and does not sign in anywhere.
