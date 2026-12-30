@@ -265,6 +265,7 @@ svg.spark{width:100%;height:90px;display:block;}
     </header>
     <main id="main-content" tabindex="-1">
       <section id="view-overview" class="view active" aria-labelledby="view-title">
+        <div class="card" id="positioning-banner" style="padding:14px 18px;border-left:4px solid var(--accent);margin-bottom:16px;"><strong style="font-size:15px;">The trust layer for every AI agent.</strong> <span class="muted">One guardian core, many domain packs, any agent framework.</span></div>
         <div class="grid" id="kpi-grid"></div>
         <div class="two-col">
           <div class="card">
@@ -290,6 +291,17 @@ svg.spark{width:100%;height:90px;display:block;}
           <div class="progress" id="run-all-progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div></div></div>
           <div class="muted" id="run-all-summary" style="margin:6px 0 10px;" aria-live="polite"></div>
           <div id="scenario-table-wrap" class="muted">Loading scenarios…</div>
+        </div>
+        <div class="card" id="real-incident-replays-card">
+          <div class="card-head">
+            <div>
+              <h3>Real-Incident Replays (SIMULATED)</h3>
+              <div class="muted">10 cross-domain synthetic replays modeled on sourced real incidents. Phrased honestly: what Safdo Shield would flag, hold, or block.</div>
+            </div>
+            <button class="primary" id="run-all-replays-btn">Run All 10 Replays</button>
+          </div>
+          <div id="replays-summary" class="muted" style="margin-bottom:8px;">Click "Run All 10 Replays" to execute all synthetic incident payloads through GuardEngine.</div>
+          <div class="table-wrap" id="replays-table-wrap"></div>
         </div>
       </section>
 
@@ -329,6 +341,63 @@ svg.spark{width:100%;height:90px;display:block;}
         <div class="card"><div class="card-head"><h3>9 Deterministic Domain Guardian Plugins</h3></div><div id="guardians-body" class="muted">Loading…</div></div>
       </section>
 
+      <section id="view-domain-packs" class="view">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Pluggable Domain Packs (9 Active)</h3>
+              <div class="muted">Crypto &amp; Digital Assets is one of 9 domain risk packs sharing the same deterministic guardian core, approvals, and SHA-256 audit chain.</div>
+            </div>
+            <span class="badge ok">IMPLEMENTED AND TESTED</span>
+          </div>
+          <div id="pack-try-result" class="card" style="background:#F8FAFC;margin-bottom:14px;" hidden></div>
+          <div id="domain-packs-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;"></div>
+        </div>
+      </section>
+      <section id="view-integrations" class="view">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Any-Framework Integrations Matrix</h3>
+              <div class="muted">One policy engine and audit ledger across MCP, LangGraph, OpenAI Agents SDK, CrewAI, generic REST/SDK, and planned enterprise frameworks.</div>
+            </div>
+          </div>
+          <div class="table-wrap" id="integrations-matrix"></div>
+        </div>
+        <div class="card" id="decide-playground">
+          <div class="card-head">
+            <div>
+              <h3>Live Decide Playground (POST /api/v1/guard/decide)</h3>
+              <div class="muted">Select a domain pack and framework to evaluate a synthetic AgentAction in real time.</div>
+            </div>
+            <span id="playground-role-note" class="badge info">Interactive</span>
+          </div>
+          <div class="toolbar" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="field">
+              <label for="pg-domain">Domain pack</label>
+              <select id="pg-domain"></select>
+            </div>
+            <div class="field">
+              <label for="pg-framework">Framework</label>
+              <select id="pg-framework">
+                <option value="langgraph">langgraph</option>
+                <option value="mcp">mcp</option>
+                <option value="openai_agents">openai_agents</option>
+                <option value="crewai">crewai</option>
+                <option value="generic">generic</option>
+              </select>
+            </div>
+            <div class="field" style="align-self:flex-end;">
+              <button class="primary" id="playground-run-btn">Evaluate Action</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="pg-payload">Synthetic AgentAction JSON</label>
+            <textarea id="pg-payload" rows="7" style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;"></textarea>
+          </div>
+          <div id="playground-result"></div>
+        </div>
+      </section>
       <section id="view-policies" class="view">
         <div class="card"><div class="card-head"><h3>Product Profiles &amp; Fail-Closed Entitlements</h3></div><div id="policies-body" class="muted">Loading…</div></div>
       </section>
@@ -427,7 +496,7 @@ svg.spark{width:100%;height:90px;display:block;}
 var DEMO_MODE = __DEMO_MODE__;
 var VIEWS = [
   ['overview', 'Overview'], ['activity', 'Live Agent Activity'], ['risk-queue', 'Risk Queue'],
-  ['approvals', 'Approvals'], ['assets', 'Asset Registry'], ['guardians', 'Guardians (9)'],
+  ['approvals', 'Approvals'], ['assets', 'Asset Registry'], ['guardians', 'Guardians (9)'], ['domain-packs', 'Domain Packs (9)'], ['integrations', 'Integrations'],
   ['policies', 'Policies & Profiles'], ['audit', 'Audit Ledger & Checkpoints'], ['incidents', 'Incidents'],
   ['red-team', 'Red-Team Results'], ['kill-switch', 'Kill Switch'], ['settings', 'Settings']
 ];
@@ -438,7 +507,7 @@ var ROLE_INFO = {
   security_analyst: { label: 'Security analyst', desc: 'Investigates incidents and red-team results, runs scenarios.', points: ['View incidents and red-team results', 'Run scenarios', 'Cannot approve payments'] },
   auditor: { label: 'Auditor', desc: 'Read-only audit ledger and checkpoints, can export evidence.', points: ['Read audit ledger and checkpoints', 'Export evidence (JSON)', 'No changes allowed'] },
   agent_operator: { label: 'Agent operator', desc: 'Runs tasks and scenarios. No approvals, no kill-switch resume.', points: ['Run tasks and scenarios', 'No approvals', 'May suspend, cannot resume'] },
-  judge_viewer: { label: 'Judge (read-only viewer)', desc: 'Sees everything, changes nothing.', points: ['View all 12 views', 'Cannot run or change anything', 'Read-only access'] }
+  judge_viewer: { label: 'Judge (read-only viewer)', desc: 'Sees everything, changes nothing.', points: ['View all 14 views', 'Cannot run or change anything', 'Read-only access'] }
 };
 var state = null;
 var session = null; // {role, label, permissions, views, demo_login}
@@ -1120,6 +1189,219 @@ function exportEvidence() {
   });
 }
 
+
+/* ---------- Phase 2: Domain Packs, Integrations & Real-Incident Replays ---------- */
+var packsData = [];
+var integrationsData = [];
+var packSamples = {};
+var replaysData = [];
+var replayResults = {};
+
+function statusLabelBadge(st) {
+  var s = String(st || '');
+  if (s === 'IMPLEMENTED AND TESTED') return '<span class="badge ok">' + esc(s) + '</span>';
+  if (s === 'IMPLEMENTED BUT NOT FULLY VALIDATED') return '<span class="badge warn">' + esc(s) + '</span>';
+  if (s === 'SIMULATED') return '<span class="badge info">' + esc(s) + '</span>';
+  return '<span class="badge">' + esc(s || 'PLANNED') + '</span>';
+}
+
+function decisionBadge(dec) {
+  var d = String(dec || '').toLowerCase();
+  if (d === 'block') return '<span class="badge danger">BLOCK</span>';
+  if (d === 'require_approval') return '<span class="badge warn">REQUIRE APPROVAL</span>';
+  if (d === 'allow') return '<span class="badge ok">ALLOW</span>';
+  return '<span class="badge">' + esc(dec || 'Not run') + '</span>';
+}
+
+function renderDomainPacks() {
+  var grid = $('domain-packs-grid');
+  if (!grid) return;
+  var canRun = can('run_task');
+  var html = packsData.map(function (p) {
+    var rules = (p.risk_rules || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+    var actions = (p.action_types || []).slice(0, 6).map(function (a) { return '<code>' + esc(a) + '</code>'; }).join(' ');
+    var btn = canRun
+      ? '<button class="secondary btn-sm pack-try-btn" data-pack-id="' + esc(p.pack_id) + '">Try sample action</button>'
+      : '<span class="muted" style="font-size:12px;">Read-only role</span>';
+    return '<article class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">' +
+      '<div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">' +
+      '<strong>' + esc(p.name) + '</strong>' + statusLabelBadge(p.status) + '</div>' +
+      '<div class="muted" style="font-size:12px;margin-bottom:6px;"><code>' + esc(p.pack_id) + '</code> · ' + (p.risk_rules ? p.risk_rules.length : 0) + ' rules</div>' +
+      '<p class="muted" style="font-size:13px;margin:0 0 8px;">' + esc(p.description) + '</p>' +
+      '<div style="font-size:12px;margin-bottom:8px;">' + actions + '</div>' +
+      '<ul style="margin:0 0 10px 18px;padding:0;font-size:12px;">' + rules + '</ul>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;">' + btn + '</div>' +
+      '</article>';
+  }).join('');
+  var changed = setHTML(grid, html || '<div class="empty">Loading domain packs...</div>');
+  if (changed) {
+    grid.querySelectorAll('.pack-try-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pid = b.dataset.packId;
+        var sample = packSamples[pid] || (packsData.find(function (x) { return x.pack_id === pid; }) || {}).sample_action;
+        if (!sample) return;
+        withPending(b, function () {
+          return api('/api/v1/guard/decide', { method: 'POST', body: sample }).then(function (res) {
+            if (!res.ok) { handleFailure(res, 'Sample evaluation failed'); return; }
+            var dec = res.data;
+            var box = $('pack-try-result');
+            box.hidden = false;
+            setHTML(box,
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+              '<strong>Sample Decision — ' + esc(pid) + '</strong>' +
+              '<div>' + decisionBadge(dec.decision) + ' ' + riskBadge(dec.risk_tier) + '</div></div>' +
+              '<div class="muted" style="font-size:13px;margin-bottom:6px;">' + esc((dec.reasons || []).join(' ')) + '</div>' +
+              '<div style="font-size:12px;">Controls: ' + (dec.matched_controls || []).map(function (c) { return '<code>' + esc(c) + '</code>'; }).join(' ') +
+              (dec.approval_ticket_id ? ' · Ticket: <code>' + esc(dec.approval_ticket_id) + '</code>' : '') + '</div>'
+            );
+            toast('Evaluated ' + pid + ': ' + dec.decision.toUpperCase(), dec.decision === 'allow' ? 'ok' : 'warn');
+          });
+        });
+      });
+    });
+  }
+}
+
+function renderIntegrations() {
+  var box = $('integrations-matrix');
+  if (!box) return;
+  var rows = integrationsData.map(function (it) {
+    var link = it.doc_url && it.doc_url.indexOf('http') === 0
+      ? '<a href="' + esc(it.doc_url) + '" target="_blank" rel="noopener noreferrer">Docs</a>'
+      : '<code>' + esc(it.doc_url || '') + '</code>';
+    return '<tr>' +
+      '<td><strong>' + esc(it.name) + '</strong><div class="muted" style="font-size:12px;"><code>' + esc(it.adapter_path) + '</code> · ' + link + '</div></td>' +
+      '<td>' + statusLabelBadge(it.status) + '</td>' +
+      '<td>' + esc(it.extension_point) + '</td>' +
+      '<td><pre style="margin:0;white-space:pre-wrap;font-size:11px;max-width:340px;">' + esc(it.snippet || '') + '</pre></td>' +
+      '</tr>';
+  });
+  setHTML(box, table(['Framework', 'Status', 'Extension Point', 'Snippet'], rows, 'Loading framework matrix...'));
+
+  var sel = $('pg-domain');
+  if (sel && !sel.options.length && packsData.length) {
+    packsData.forEach(function (p) {
+      var opt = document.createElement('option');
+      opt.value = p.pack_id;
+      opt.textContent = p.name + ' (' + p.pack_id + ')';
+      sel.appendChild(opt);
+    });
+    updatePlaygroundSample();
+  }
+  var canRun = can('run_task');
+  var runBtn = $('playground-run-btn');
+  var note = $('playground-role-note');
+  if (runBtn) runBtn.disabled = !canRun;
+  if (note) {
+    note.textContent = canRun ? 'Interactive' : 'Read-only role (cannot invoke decide)';
+    note.className = canRun ? 'badge info' : 'badge warn';
+  }
+}
+
+function updatePlaygroundSample() {
+  var sel = $('pg-domain');
+  var fw = $('pg-framework');
+  var ta = $('pg-payload');
+  if (!sel || !ta) return;
+  var sample = packSamples[sel.value];
+  if (!sample) return;
+  var copy = Object.assign({}, sample, { framework: fw ? fw.value : sample.framework });
+  ta.value = JSON.stringify(copy, null, 2);
+}
+
+function runPlaygroundDecide() {
+  var ta = $('pg-payload');
+  var out = $('playground-result');
+  if (!ta || !out) return Promise.resolve();
+  var body;
+  try { body = JSON.parse(ta.value); } catch (err) { toast('Invalid JSON payload: ' + err.message, 'danger'); return Promise.resolve(); }
+  return api('/api/v1/guard/decide', { method: 'POST', body: body }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Decide request failed'); return; }
+    var d = res.data;
+    setHTML(out,
+      '<div class="card" style="background:#F8FAFC;margin-top:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+      '<strong>Decision ' + esc(d.decision_id) + '</strong>' +
+      '<div>' + decisionBadge(d.decision) + ' ' + riskBadge(d.risk_tier) + '</div></div>' +
+      '<p style="margin:0 0 6px;font-size:13px;">' + esc((d.reasons || []).join(' ')) + '</p>' +
+      '<div class="muted" style="font-size:12px;margin-bottom:8px;">Pack: <code>' + esc(d.domain_pack) + '</code> · Controls: ' +
+      (d.matched_controls || []).map(function (c) { return '<code>' + esc(c) + '</code>'; }).join(' ') +
+      (d.approval_ticket_id ? ' · Approval ticket: <code>' + esc(d.approval_ticket_id) + '</code>' : '') + '</div>' +
+      '<pre style="margin:0;font-size:11px;max-height:200px;overflow:auto;">' + esc(JSON.stringify(d, null, 2)) + '</pre>' +
+      '</div>'
+    );
+    toast('Playground decision: ' + d.decision.toUpperCase(), d.decision === 'allow' ? 'ok' : 'warn');
+  });
+}
+
+function renderReplays() {
+  var wrap = $('replays-table-wrap');
+  if (!wrap) return;
+  var canRun = can('run_scenario');
+  var runAllBtn = $('run-all-replays-btn');
+  if (runAllBtn) runAllBtn.disabled = !canRun;
+  var rows = replaysData.map(function (r) {
+    var res = replayResults[r.id];
+    var resCell = res
+      ? decisionBadge(res.actual_decision) + ' <span class="muted" style="font-size:11px;">' + esc(res.latency_ms) + 'ms</span>'
+      : '<span class="muted">Not run</span>';
+    var actCell = canRun
+      ? '<button class="secondary btn-sm replay-run-btn" data-replay-id="' + esc(r.id) + '">Run</button>'
+      : '<span class="muted" style="font-size:12px;">Read-only</span>';
+    return '<tr>' +
+      '<td><code>' + esc(r.id) + '</code><div class="muted" style="font-size:11px;">' + esc(r.incident_date) + '</div></td>' +
+      '<td><strong>' + esc(r.title) + '</strong><div class="muted" style="font-size:12px;">' + esc(r.what_happened) + '</div>' +
+      '<div style="font-size:12px;margin-top:3px;"><strong>Safdo:</strong> ' + esc(r.what_safdo_does) + '</div>' +
+      '<div style="font-size:11px;margin-top:3px;"><a href="' + esc(r.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.source_label) + '</a></div></td>' +
+      '<td><code>' + esc(r.domain) + '</code><div style="margin-top:4px;">' + statusLabelBadge(r.status) + '</div></td>' +
+      '<td>' + decisionBadge(r.expected_decision) + '</td>' +
+      '<td>' + resCell + '</td>' +
+      '<td>' + actCell + '</td>' +
+      '</tr>';
+  });
+  var changed = setHTML(wrap, table(['ID', 'Incident & Control', 'Domain', 'Expected', 'Result', 'Action'], rows, 'Loading real-incident replays...'));
+  if (changed) {
+    wrap.querySelectorAll('.replay-run-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var rid = b.dataset.replayId;
+        withPending(b, function () {
+          return api('/api/v1/replays/run', { method: 'POST', body: { replay_id: rid } }).then(function (res) {
+            if (!res.ok) { handleFailure(res, 'Replay failed'); return; }
+            replayResults[rid] = res.data;
+            renderReplays();
+            toast('Replay ' + rid + ': ' + res.data.actual_decision.toUpperCase(), res.data.passed ? 'ok' : 'danger');
+          });
+        });
+      });
+    });
+  }
+}
+
+function loadPhase2Catalogs() {
+  return Promise.all([
+    api('/api/v1/guard/packs'),
+    api('/api/v1/guard/integrations'),
+    api('/api/v1/replays')
+  ]).then(function (arr) {
+    if (arr[0].ok) {
+      packsData = arr[0].data.packs || [];
+      packsData.forEach(function (p) { if (p.sample_action) packSamples[p.pack_id] = p.sample_action; });
+    }
+    if (arr[1].ok) {
+      integrationsData = arr[1].data.integrations || [];
+      Object.assign(packSamples, arr[1].data.samples || {});
+    }
+    if (arr[2].ok) {
+      replaysData = arr[2].data.replays || [];
+    }
+    renderDomainPacks();
+    renderIntegrations();
+    renderReplays();
+  });
+}
+
 /* ---------- Sessions and roles ---------- */
 function applyPermissions() {
   var runSc = can('run_scenario');
@@ -1129,6 +1411,9 @@ function applyPermissions() {
   });
   if (session && session.views && session.views.indexOf(currentView) < 0) location.hash = '#/' + session.views[0];
   if (state) renderKillSwitch(state);
+  renderDomainPacks();
+  renderIntegrations();
+  renderReplays();
 }
 function renderRoleMenu() {
   var menu = $('role-menu');
@@ -1241,6 +1526,25 @@ $('api-token').addEventListener('change', function () { if (!session && tok()) {
 route(false);
 initSession().then(refreshState);
 scheduleRefresh();
+
+if ($('pg-domain')) $('pg-domain').addEventListener('change', updatePlaygroundSample);
+if ($('pg-framework')) $('pg-framework').addEventListener('change', updatePlaygroundSample);
+if ($('playground-run-btn')) $('playground-run-btn').addEventListener('click', function () {
+  withPending($('playground-run-btn'), runPlaygroundDecide);
+});
+if ($('run-all-replays-btn')) $('run-all-replays-btn').addEventListener('click', function () {
+  withPending($('run-all-replays-btn'), function () {
+    return api('/api/v1/replays/run-all', { method: 'POST' }).then(function (res) {
+      if (!res.ok) { handleFailure(res, 'Run all replays failed'); return; }
+      (res.data.results || []).forEach(function (r) { replayResults[r.id] = r; });
+      setText($('replays-summary'), 'Recorded ' + res.data.passed + '/' + res.data.total + ' real-incident replays matched expected GuardEngine decisions (SIMULATED).');
+      renderReplays();
+      toast('Real-incident replays: ' + res.data.passed + '/' + res.data.total + ' matched expected.', res.data.all_passed ? 'ok' : 'warn');
+    });
+  });
+});
+loadPhase2Catalogs();
+
 window.SafdoUI = {
   refresh: refreshState,
   toast: toast,

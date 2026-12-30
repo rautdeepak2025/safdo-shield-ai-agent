@@ -69,7 +69,7 @@ def test_role_permission_matrix_is_complete():
     assert rbac.has_permission("auditor", rbac.PERM_EXPORT_EVIDENCE)
     assert rbac.has_permission("agent_operator", rbac.PERM_KILL_SUSPEND)
     assert not rbac.has_permission("agent_operator", rbac.PERM_KILL_RESUME)
-    assert len(rbac.views_for("judge_viewer")) == 12
+    assert len(rbac.views_for("judge_viewer")) == 14
     assert rbac.approval_permission_for_tier("CRITICAL") == rbac.PERM_APPROVE_CRITICAL
     assert rbac.approval_permission_for_tier("HIGH") == rbac.PERM_APPROVE_LOW_MEDIUM
 

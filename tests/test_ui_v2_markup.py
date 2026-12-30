@@ -15,6 +15,8 @@ VIEW_IDS = (
     "view-approvals",
     "view-assets",
     "view-guardians",
+    "view-domain-packs",
+    "view-integrations",
     "view-policies",
     "view-audit",
     "view-incidents",
