@@ -23,11 +23,17 @@ from core import demo_sessions, rbac
 from core.auth import verify_api_token
 from core.branding import PLATFORM_NAME, PLATFORM_SUBTITLE, PLATFORM_TAGLINE, PLATFORM_VERSION
 from core.demo_scenarios import list_scenarios, run_all_scenarios, run_scenario
-from core.injection_detector import PromptInjectionDetector
 from core.guard_engine import GuardEngine
 from core.guard_schema import AgentAction
+from core.injection_detector import PromptInjectionDetector
+from core.integrations_catalog import DOMAIN_PACK_SAMPLES, FRAMEWORK_INTEGRATIONS
 from core.models import ActionSpec
 from core.profiles import PROFILES
+from core.real_incident_replays import (
+    list_real_incident_replays,
+    run_all_real_incident_replays,
+    run_real_incident_replay,
+)
 from core.ui_template import render_control_centre_html
 
 DEMO_MODE = os.environ.get("DEMO_MODE", "0").strip().lower() in ("1", "true", "yes")
@@ -485,7 +491,8 @@ def api_audit_export(principal: Principal = Depends(require_principal)) -> JSONR
 @app.get("/api/v1/guard/packs")
 def api_v1_guard_packs() -> JSONResponse:
     """List registered pluggable domain packs and their honest status labels."""
-    return JSONResponse({"packs": guard_engine.list_packs(), "count": len(guard_engine.list_packs())})
+    packs = [{**pk, "sample_action": DOMAIN_PACK_SAMPLES.get(pk["pack_id"])} for pk in guard_engine.list_packs()]
+    return JSONResponse({"packs": packs, "count": len(packs)})
 
 
 @app.post("/api/v1/guard/decide")
@@ -521,6 +528,56 @@ def api_v1_guard_approve(
 ) -> JSONResponse:
     """Resolve a guard approval ticket (reuses /api/approve RBAC & single-use payload-bound engine)."""
     return api_approve(req=req, request=request, principal=principal)
+
+
+
+
+class ReplayRunRequest(BaseModel):
+    replay_id: str
+
+
+@app.get("/api/v1/guard/integrations")
+def api_v1_guard_integrations() -> JSONResponse:
+    """Return framework integration matrix, honest status labels, and code snippets."""
+    return JSONResponse({
+        "integrations": FRAMEWORK_INTEGRATIONS,
+        "count": len(FRAMEWORK_INTEGRATIONS),
+        "samples": DOMAIN_PACK_SAMPLES,
+    })
+
+
+@app.get("/api/v1/replays")
+def api_v1_list_replays() -> JSONResponse:
+    """List cross-domain real-incident replays (SIMULATED)."""
+    replays = list_real_incident_replays()
+    return JSONResponse({"replays": replays, "count": len(replays), "status": "SIMULATED"})
+
+
+@app.post("/api/v1/replays/run")
+def api_v1_run_replay(
+    req: ReplayRunRequest,
+    request: Request,
+    principal: Principal = Depends(require_principal),
+) -> JSONResponse:
+    """Run one cross-domain real-incident replay through GuardEngine."""
+    _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
+    try:
+        res = run_real_incident_replay(guard_engine, req.replay_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return JSONResponse(res)
+
+
+@app.post("/api/v1/replays/run-all")
+def api_v1_run_all_replays(
+    request: Request,
+    principal: Principal = Depends(require_principal),
+) -> JSONResponse:
+    """Run all 10 cross-domain real-incident replays through GuardEngine."""
+    _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
+    return JSONResponse(run_all_real_incident_replays(guard_engine))
 
 
 if __name__ == "__main__":
