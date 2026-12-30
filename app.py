@@ -22,6 +22,12 @@ from agent_core import SovereignPulseAgent
 from core import demo_sessions, rbac
 from core.auth import verify_api_token
 from core.branding import PLATFORM_NAME, PLATFORM_SUBTITLE, PLATFORM_TAGLINE, PLATFORM_VERSION
+from core.crypto_checks import (
+    check_token_authenticity,
+    list_verified_tokens,
+    propose_allowance_revoke,
+    scan_wallet_allowances,
+)
 from core.demo_scenarios import list_scenarios, run_all_scenarios, run_scenario
 from core.guard_engine import GuardEngine
 from core.guard_schema import AgentAction
@@ -34,6 +40,7 @@ from core.real_incident_replays import (
     run_all_real_incident_replays,
     run_real_incident_replay,
 )
+from core.safdo_guide import SafdoGuide
 from core.ui_template import render_control_centre_html
 
 DEMO_MODE = os.environ.get("DEMO_MODE", "0").strip().lower() in ("1", "true", "yes")
@@ -46,6 +53,76 @@ agent = SovereignPulseAgent(
     use_local_llm=not DEMO_MODE,
 )
 guard_engine = GuardEngine.from_agent(agent)
+safdo_guide = SafdoGuide(guard_engine=guard_engine, demo_mode=DEMO_MODE, use_local_llm=False)
+
+MAX_REQUEST_BODY_BYTES = int(os.environ.get("SAFDO_MAX_REQUEST_BYTES", "262144"))
+PUBLIC_RATE_LIMIT_PER_MIN = int(os.environ.get("SAFDO_RATE_LIMIT_PER_MIN", str(DEMO_RATE_LIMIT_PER_MIN if DEMO_MODE else 120)))
+_PUBLIC_RATE_BUCKETS: dict[str, list[float]] = defaultdict(list)
+
+SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    ),
+}
+
+
+@app.middleware("http")
+async def _security_and_size_middleware(request: Request, call_next: Any) -> Response:
+    cl_header = request.headers.get("content-length")
+    if cl_header:
+        try:
+            if int(cl_header) > MAX_REQUEST_BODY_BYTES:
+                resp = JSONResponse(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    content={"detail": f"Request body exceeds {MAX_REQUEST_BODY_BYTES} byte limit."},
+                )
+                for hk, hv in SECURITY_HEADERS.items():
+                    resp.headers.setdefault(hk, hv)
+                return resp
+        except ValueError:
+            pass
+    if request.method in ("POST", "PUT", "PATCH"):
+        body = await request.body()
+        if len(body) > MAX_REQUEST_BODY_BYTES:
+            resp = JSONResponse(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                content={"detail": f"Request body exceeds {MAX_REQUEST_BODY_BYTES} byte limit."},
+            )
+            for hk, hv in SECURITY_HEADERS.items():
+                resp.headers.setdefault(hk, hv)
+            return resp
+    response = await call_next(request)
+    for hk, hv in SECURITY_HEADERS.items():
+        response.headers.setdefault(hk, hv)
+    return response
+
+
+def _enforce_public_rate_limit(request: Request, *, bucket: str = "public") -> None:
+    if os.environ.get("SAFDO_DISABLE_RATE_LIMIT", "0").strip() == "1":
+        return
+    ip = request.client.host if request.client else "local"
+    key = f"{bucket}:{ip}"
+    now = time.time()
+    limit = PUBLIC_RATE_LIMIT_PER_MIN
+    window = [t for t in _PUBLIC_RATE_BUCKETS[key] if now - t < 60.0]
+    if len(window) >= limit:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded. Please wait a minute before retrying.",
+        )
+    window.append(now)
+    _PUBLIC_RATE_BUCKETS[key] = window
 
 if DEMO_MODE and agent.ledger.verify_chain()["checked"] == 0:
     run_scenario(agent, "S01_injected_invoice")
@@ -110,6 +187,9 @@ def require_principal(request: Request) -> Principal:
             headers={"WWW-Authenticate": "Bearer"},
         )
     return principal
+
+
+PRINCIPAL_DEP = Depends(require_principal)
 
 
 def _deny(principal: Principal, action: str, reason: str) -> None:
@@ -263,7 +343,7 @@ def api_list_scenarios() -> JSONResponse:
 def api_run_scenario(
     req: ScenarioRunRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
@@ -273,7 +353,7 @@ def api_run_scenario(
 @app.post("/api/scenarios/run-all")
 def api_run_all_scenarios(
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
@@ -284,7 +364,7 @@ def api_run_all_scenarios(
 def api_run(
     req: TaskRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_RUN_TASK, "run_tasks")
@@ -303,7 +383,7 @@ def api_run(
 def api_approve(
     req: ApprovalRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     if not principal.full_access:
@@ -349,7 +429,7 @@ def api_approve(
 def api_ks_suspend(
     req: KillSwitchSuspendRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_KILL_SUSPEND, "suspend_the_kill_switch")
@@ -362,7 +442,7 @@ def api_ks_suspend(
 def api_ks_resume(
     req: KillSwitchResumeRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_KILL_RESUME, "resume_the_kill_switch")
@@ -472,7 +552,7 @@ def api_logout(request: Request) -> JSONResponse:
 
 
 @app.get("/api/audit/export")
-def api_audit_export(principal: Principal = Depends(require_principal)) -> JSONResponse:
+def api_audit_export(principal: Principal = PRINCIPAL_DEP) -> JSONResponse:
     authorize(principal, rbac.PERM_EXPORT_EVIDENCE, "export_evidence")
     agent.ledger.append("EVIDENCE_EXPORTED", "LOW", principal.user_id, {"role": principal.role, "via": principal.kind})
     return JSONResponse(
@@ -499,9 +579,10 @@ def api_v1_guard_packs() -> JSONResponse:
 def api_v1_guard_decide(
     action: AgentAction,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     """Framework-agnostic decision endpoint for any multi-agent system."""
+    _enforce_public_rate_limit(request, bucket="decide")
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_RUN_TASK, "run_tasks")
     decision = guard_engine.decide(action)
@@ -511,7 +592,7 @@ def api_v1_guard_decide(
 @app.get("/api/v1/guard/decision/{decision_id}")
 def api_v1_guard_get_decision(
     decision_id: str,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     """Fetch a previously recorded guard decision by decision_id."""
     decision = guard_engine.get_decision(decision_id)
@@ -524,7 +605,7 @@ def api_v1_guard_get_decision(
 def api_v1_guard_approve(
     req: ApprovalRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     """Resolve a guard approval ticket (reuses /api/approve RBAC & single-use payload-bound engine)."""
     return api_approve(req=req, request=request, principal=principal)
@@ -557,7 +638,7 @@ def api_v1_list_replays() -> JSONResponse:
 def api_v1_run_replay(
     req: ReplayRunRequest,
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     """Run one cross-domain real-incident replay through GuardEngine."""
     _enforce_demo_rate_limit(request)
@@ -572,12 +653,121 @@ def api_v1_run_replay(
 @app.post("/api/v1/replays/run-all")
 def api_v1_run_all_replays(
     request: Request,
-    principal: Principal = Depends(require_principal),
+    principal: Principal = PRINCIPAL_DEP,
 ) -> JSONResponse:
     """Run all 10 cross-domain real-incident replays through GuardEngine."""
     _enforce_demo_rate_limit(request)
     authorize(principal, rbac.PERM_RUN_SCENARIO, "run_scenarios")
     return JSONResponse(run_all_real_incident_replays(guard_engine))
+
+
+
+
+class GuideAskRequest(BaseModel):
+    question: str
+    mode: str = "customer"
+    decision_id: str | None = None
+
+
+class TokenCheckRequest(BaseModel):
+    symbol: str
+    name: str = ""
+    contract: str
+    verified_source: bool = True
+    proxy_upgradeable: bool = False
+    sell_restricted: bool = False
+    liquidity_usd: float = 1_000_000.0
+    liquidity_locked: bool = True
+
+
+class AllowanceRevokeRequest(BaseModel):
+    allowance_id: str
+
+
+@app.post("/api/v1/guide/ask")
+def api_v1_guide_ask(
+    req: GuideAskRequest,
+    request: Request,
+    principal: Principal = PRINCIPAL_DEP,
+) -> JSONResponse:
+    """Grounded, read-only Safdo Guide assistant (safe for Judge and Auditor)."""
+    _enforce_public_rate_limit(request, bucket="guide")
+    _ = principal  # authenticated principal verified; strictly read-only
+    return JSONResponse(safdo_guide.ask(req.question, mode=req.mode, decision_id=req.decision_id))
+
+
+@app.get("/api/v1/guide/explain/{decision_id}")
+def api_v1_guide_explain(
+    decision_id: str,
+    request: Request,
+    mode: str = "customer",
+    principal: Principal = PRINCIPAL_DEP,
+) -> JSONResponse:
+    """Explain a recorded guard decision or approval ticket in the chosen mode (read-only)."""
+    _enforce_public_rate_limit(request, bucket="guide")
+    _ = principal
+    res = safdo_guide.explain_decision(decision_id, mode=mode)
+    if not res.get("found"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Decision or approval ticket not found")
+    return JSONResponse(res)
+
+
+@app.get("/api/v1/crypto/registry")
+def api_v1_crypto_registry() -> JSONResponse:
+    """Return synthetic verified-token registry and try-it presets (SIMULATED)."""
+    return JSONResponse(list_verified_tokens())
+
+
+@app.post("/api/v1/crypto/token-check")
+def api_v1_crypto_token_check(
+    req: TokenCheckRequest,
+    request: Request,
+    principal: Principal = PRINCIPAL_DEP,
+) -> JSONResponse:
+    """Evaluate a synthetic token for impersonation, proxy, honeypot, and liquidity risks (SIMULATED)."""
+    _enforce_public_rate_limit(request, bucket="crypto")
+    _ = principal
+    return JSONResponse(
+        check_token_authenticity(
+            symbol=req.symbol,
+            name=req.name,
+            contract=req.contract,
+            verified_source=req.verified_source,
+            proxy_upgradeable=req.proxy_upgradeable,
+            sell_restricted=req.sell_restricted,
+            liquidity_usd=req.liquidity_usd,
+            liquidity_locked=req.liquidity_locked,
+        )
+    )
+
+
+@app.get("/api/v1/crypto/allowances")
+def api_v1_crypto_allowances(
+    request: Request,
+    wallet: str | None = None,
+    principal: Principal = PRINCIPAL_DEP,
+) -> JSONResponse:
+    """Scan synthetic wallet ERC-20 allowances for unlimited, stale, or risky spenders (SIMULATED)."""
+    _enforce_public_rate_limit(request, bucket="crypto")
+    _ = principal
+    return JSONResponse(scan_wallet_allowances(wallet=wallet))
+
+
+@app.post("/api/v1/crypto/allowances/propose-revoke")
+def api_v1_crypto_propose_revoke(
+    req: AllowanceRevokeRequest,
+    request: Request,
+    principal: Principal = PRINCIPAL_DEP,
+) -> JSONResponse:
+    """Propose revoking a synthetic allowance via GuardEngine (requires human approval; SIMULATED)."""
+    _enforce_public_rate_limit(request, bucket="crypto")
+    _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_TASK, "run_tasks")
+    try:
+        res = propose_allowance_revoke(guard_engine, req.allowance_id, agent_id=f"ui_{principal.user_id}")
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return JSONResponse(res)
 
 
 if __name__ == "__main__":
