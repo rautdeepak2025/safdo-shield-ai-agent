@@ -207,6 +207,79 @@ svg.spark{width:100%;height:90px;display:block;}
   *{animation:none!important;transition:none!important;}
   html{scroll-behavior:auto;}
 }
+
+/* ---------- Phase 3: Safdo Guide Drawer & Crypto Tools ---------- */
+.guide-fab{
+  position:fixed;right:20px;bottom:20px;z-index:85;
+  background:var(--accent);color:#fff;border:1px solid var(--accent-hover);
+  border-radius:999px;padding:11px 18px;font-weight:600;font-size:13px;
+  box-shadow:0 8px 24px rgba(29,78,216,.28);cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.guide-fab:hover{background:var(--accent-hover);}
+.guide-drawer-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:95;
+}
+.guide-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:100;
+  background:var(--surface);border-left:1px solid var(--border);
+  box-shadow:-12px 0 32px rgba(15,23,42,.14);
+  display:flex;flex-direction:column;
+}
+.guide-drawer[hidden],.guide-drawer-backdrop[hidden]{display:none !important;}
+.guide-head{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);
+}
+.guide-advisory{
+  padding:8px 16px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;border-bottom:1px solid var(--border);line-height:1.4;
+}
+.guide-modes{
+  display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border);background:#F8FAFC;
+}
+.guide-mode-btn{
+  padding:5px 10px;border-radius:999px;border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;
+}
+.guide-mode-btn.active{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+}
+.guide-body{
+  flex:1;overflow-y:auto;padding:14px 16px;-webkit-overflow-scrolling:touch;
+}
+.guide-chips{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;
+}
+.guide-chip{
+  font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);
+  background:#F8FAFC;color:var(--text);cursor:pointer;text-align:left;line-height:1.3;
+}
+.guide-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.guide-answer-card{
+  border:1px solid var(--border);border-radius:10px;padding:12px;background:#F8FAFC;font-size:13px;line-height:1.5;
+}
+.guide-answer-card.refused{
+  border-color:var(--danger-border,#FECACA);background:var(--danger-bg,#FEF2F2);
+}
+.guide-citations{
+  margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+}
+.guide-foot{
+  padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);
+  display:flex;gap:8px;align-items:center;
+}
+.guide-foot input{flex:1;min-width:0;}
+.explain-btn{
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);
+  border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;cursor:pointer;
+}
+.explain-btn:hover{border-color:var(--accent);}
+.crypto-tools-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:12px;
+}
+@media (max-width:640px){
+  .guide-fab{right:12px;bottom:12px;padding:10px 14px;font-size:12px;}
+}
 </style>
 </head>
 <body>
@@ -353,6 +426,46 @@ svg.spark{width:100%;height:90px;display:block;}
           <div id="pack-try-result" class="card" style="background:#F8FAFC;margin-bottom:14px;" hidden></div>
           <div id="domain-packs-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;"></div>
         </div>
+        <div class="card" id="crypto-safety-tools-card" style="margin-top:14px;">
+          <div class="card-head">
+            <div>
+              <h3>Crypto Safety Tools — Token Authenticity &amp; Allowance Scanner</h3>
+              <div class="muted">Synthetic token-impersonation / honeypot checker and ERC-20 allowance scanner with approval-gated revoke proposals. Synthetic data only; no live blockchain RPC.</div>
+            </div>
+            <span class="badge warn">SIMULATED</span>
+          </div>
+          <div class="crypto-tools-grid">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#F8FAFC;">
+              <h4 style="margin:0 0 8px;">Token Authenticity Checker</h4>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <label style="font-size:12px;">Synthetic preset
+                  <select id="crypto-token-preset" style="width:100%;margin-top:4px;"></select>
+                </label>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+                  <label style="font-size:12px;">Symbol<input id="ct-symbol" type="text" value="USDT" style="width:100%;margin-top:4px;"/></label>
+                  <label style="font-size:12px;">Synthetic Contract<input id="ct-contract" type="text" value="0xdead00000000000000000000000000000000fake" style="width:100%;margin-top:4px;"/></label>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;">
+                  <label><input id="ct-verified" type="checkbox"/> Verified source</label>
+                  <label><input id="ct-proxy" type="checkbox" checked/> Upgradeable proxy</label>
+                  <label><input id="ct-honeypot" type="checkbox"/> Sell restricted</label>
+                  <label><input id="ct-locked" type="checkbox"/> Liquidity locked</label>
+                </div>
+                <label style="font-size:12px;">Synthetic Liquidity (USD)<input id="ct-liquidity" type="number" value="12000" min="0" style="width:100%;margin-top:4px;"/></label>
+                <div><button id="crypto-token-check-btn" class="primary btn-sm" type="button">Check token authenticity</button></div>
+              </div>
+              <div id="crypto-token-result" style="margin-top:10px;"></div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#F8FAFC;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <h4 style="margin:0;">Wallet Allowance Scanner</h4>
+                <button id="crypto-allowance-scan-btn" class="primary btn-sm" type="button">Scan allowances</button>
+              </div>
+              <div class="muted" style="font-size:12px;margin-bottom:8px;">Flags unlimited, stale (&gt;90d), or risky-spender allowances. Proposing a revoke stages a human approval ticket.</div>
+              <div id="crypto-allowance-result"></div>
+            </div>
+          </div>
+        </div>
       </section>
       <section id="view-integrations" class="view">
         <div class="card">
@@ -490,6 +603,39 @@ svg.spark{width:100%;height:90px;display:block;}
     </div>
   </div>
 </div>
+
+<button id="guide-open-btn" class="guide-fab" type="button" aria-haspopup="dialog" aria-controls="safdo-guide-drawer">Ask Safdo Guide</button>
+<div id="safdo-guide-backdrop" class="guide-drawer-backdrop" hidden></div>
+<aside id="safdo-guide-drawer" class="guide-drawer" role="dialog" aria-modal="true" aria-label="Safdo Guide Assistant" hidden>
+  <div class="guide-head">
+    <div>
+      <strong>Safdo Guide</strong>
+      <span class="badge ok" style="margin-left:6px;font-size:10px;">IMPLEMENTED AND TESTED</span>
+    </div>
+    <button id="guide-close-btn" class="btn-sm" type="button" aria-label="Close Safdo Guide">Close</button>
+  </div>
+  <div class="guide-advisory">
+    Advisory only &mdash; grounded in repo docs &amp; policies. Never executes, approves, or overrides actions. Local Ollama rewrite is off in Demo Mode.
+  </div>
+  <div class="guide-modes" role="tablist" aria-label="Safdo Guide audience mode">
+    <button type="button" class="guide-mode-btn active" data-guide-mode="customer">Customer</button>
+    <button type="button" class="guide-mode-btn" data-guide-mode="staff">Staff</button>
+    <button type="button" class="guide-mode-btn" data-guide-mode="soc">SOC / Tech</button>
+    <button type="button" class="guide-mode-btn" data-guide-mode="developer">Developer</button>
+  </div>
+  <div class="guide-body">
+    <div id="guide-chips" class="guide-chips"></div>
+    <div id="guide-output">
+      <div class="guide-answer-card">
+        Ask why a decision was blocked or held, how to verify a suspicious request, how to recover safely, or how to integrate Safdo Shield with your agent framework.
+      </div>
+    </div>
+  </div>
+  <form id="guide-form" class="guide-foot">
+    <input id="guide-question" type="text" placeholder="Ask Safdo Guide..." maxlength="1200" aria-label="Ask Safdo Guide"/>
+    <button id="guide-ask-btn" class="primary btn-sm" type="submit">Ask</button>
+  </form>
+</aside>
 <script>
 (function () {
 'use strict';
@@ -993,9 +1139,12 @@ function renderApprovals(d) {
     var pending = t.status === 'PENDING_OWNER_APPROVAL';
     var critical = t.risk_tier === 'CRITICAL';
     var actions = '';
+    var explainBtn = '<button class="explain-btn" type="button" data-explain-id="' + esc(t.approval_id) + '">Explain this decision</button>';
     if (pending) {
       actions = '<div class="actions"><button class="ok-btn btn-sm approve-btn" data-id="' + esc(t.approval_id) + '">Approve</button>' +
-        '<button class="danger btn-sm reject-btn" data-id="' + esc(t.approval_id) + '">Reject</button></div>';
+        '<button class="danger btn-sm reject-btn" data-id="' + esc(t.approval_id) + '">Reject</button>' + explainBtn + '</div>';
+    } else {
+      actions = '<div class="actions">' + explainBtn + '</div>';
     }
     return '<article class="approval-card' + (pending ? ' pending' : '') + '" data-approval="' + esc(t.approval_id) + '" data-status="' + esc(t.status) + '">' +
       '<div class="row"><code>' + esc(t.approval_id) + '</code>' + riskBadge(t.risk_tier) + '</div>' +
@@ -1009,6 +1158,7 @@ function renderApprovals(d) {
   if (!changed) return;
   box.querySelectorAll('.approve-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, true); }); }); });
   box.querySelectorAll('.reject-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, false); }); }); });
+  box.querySelectorAll('.explain-btn').forEach(function (b) { b.addEventListener('click', function () { explainInGuide(b.dataset.explainId); }); });
 }
 function resolveTicket(id, approve) {
   return api('/api/approve', { method: 'POST', body: { approval_id: id, approve: approve, owner_pin: $('owner-pin').value } }).then(function (res) {
@@ -1254,8 +1404,10 @@ function renderDomainPacks() {
               '<div>' + decisionBadge(dec.decision) + ' ' + riskBadge(dec.risk_tier) + '</div></div>' +
               '<div class="muted" style="font-size:13px;margin-bottom:6px;">' + esc((dec.reasons || []).join(' ')) + '</div>' +
               '<div style="font-size:12px;">Controls: ' + (dec.matched_controls || []).map(function (c) { return '<code>' + esc(c) + '</code>'; }).join(' ') +
-              (dec.approval_ticket_id ? ' · Ticket: <code>' + esc(dec.approval_ticket_id) + '</code>' : '') + '</div>'
+              (dec.approval_ticket_id ? ' · Ticket: <code>' + esc(dec.approval_ticket_id) + '</code>' : '') + '</div>' +
+              '<div style="margin-top:8px;"><button type="button" class="explain-btn" data-explain-id="' + esc(dec.decision_id) + '">Explain this decision</button></div>'
             );
+            box.querySelectorAll('.explain-btn').forEach(function (eb) { eb.addEventListener('click', function () { explainInGuide(eb.dataset.explainId); }); });
             toast('Evaluated ' + pid + ': ' + dec.decision.toUpperCase(), dec.decision === 'allow' ? 'ok' : 'warn');
           });
         });
@@ -1329,9 +1481,11 @@ function runPlaygroundDecide() {
       '<div class="muted" style="font-size:12px;margin-bottom:8px;">Pack: <code>' + esc(d.domain_pack) + '</code> · Controls: ' +
       (d.matched_controls || []).map(function (c) { return '<code>' + esc(c) + '</code>'; }).join(' ') +
       (d.approval_ticket_id ? ' · Approval ticket: <code>' + esc(d.approval_ticket_id) + '</code>' : '') + '</div>' +
+      '<div style="margin-bottom:8px;"><button type="button" class="explain-btn" data-explain-id="' + esc(d.decision_id) + '">Explain this decision</button></div>' +
       '<pre style="margin:0;font-size:11px;max-height:200px;overflow:auto;">' + esc(JSON.stringify(d, null, 2)) + '</pre>' +
       '</div>'
     );
+    out.querySelectorAll('.explain-btn').forEach(function (eb) { eb.addEventListener('click', function () { explainInGuide(eb.dataset.explainId); }); });
     toast('Playground decision: ' + d.decision.toUpperCase(), d.decision === 'allow' ? 'ok' : 'warn');
   });
 }
@@ -1544,6 +1698,239 @@ if ($('run-all-replays-btn')) $('run-all-replays-btn').addEventListener('click',
   });
 });
 loadPhase2Catalogs();
+
+
+/* ---------- Phase 3: Safdo Guide Drawer & Crypto Safety Tools ---------- */
+var guideMode = 'customer';
+var cryptoPresets = [];
+var GUIDE_CHIPS = {
+  customer: [
+    'Why was my payment or crypto transfer held for approval?',
+    'How does Safdo Shield protect against lookalike addresses and fake tokens?',
+    'What should I do if I suspect a deepfake or urgent CEO wire request?'
+  ],
+  staff: [
+    'What is the out-of-band verification process for a vendor bank change?',
+    'How does single-use human approval prevent payload tampering?',
+    'What happens when the emergency kill switch is activated?'
+  ],
+  soc: [
+    'How does the tamper-evident SHA-256 audit chain and Ed25519 checkpoint work?',
+    'Which controls catch MCP tool poisoning and prompt injection?',
+    'How do I triage a CRITICAL block and export audit evidence?'
+  ],
+  developer: [
+    'How do I integrate Safdo Shield with LangGraph, MCP, or any Python agent?',
+    'What is the request and response format for POST /api/v1/guard/decide?',
+    'How do pluggable domain packs evaluate multi-agent tool calls?'
+  ]
+};
+
+function renderGuideChips() {
+  var box = $('guide-chips');
+  if (!box) return;
+  var items = GUIDE_CHIPS[guideMode] || GUIDE_CHIPS.customer;
+  var changed = setHTML(box, items.map(function (q) {
+    return '<button type="button" class="guide-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>';
+  }).join(''));
+  if (!changed) return;
+  box.querySelectorAll('.guide-chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var inp = $('guide-question');
+      if (inp) inp.value = btn.dataset.q || '';
+      askGuide(btn.dataset.q || '');
+    });
+  });
+}
+
+function setGuideMode(mode) {
+  guideMode = mode || 'customer';
+  document.querySelectorAll('.guide-mode-btn').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.guideMode === guideMode);
+  });
+  renderGuideChips();
+}
+
+function openGuide(mode) {
+  if (mode) setGuideMode(mode);
+  var drawer = $('safdo-guide-drawer');
+  var bg = $('safdo-guide-backdrop');
+  if (bg) bg.hidden = false;
+  if (drawer) drawer.hidden = false;
+  renderGuideChips();
+}
+
+function closeGuide() {
+  var drawer = $('safdo-guide-drawer');
+  var bg = $('safdo-guide-backdrop');
+  if (drawer) drawer.hidden = true;
+  if (bg) bg.hidden = true;
+}
+
+function renderGuideResponse(d) {
+  var out = $('guide-output');
+  if (!out) return;
+  var cites = (d.citations || []).map(function (c) {
+    return '<code>' + esc(c.source) + (c.section ? ' #' + esc(c.section) : '') + '</code>';
+  }).join(' ');
+  var links = (d.links || []).map(function (l) {
+    return '<button type="button" class="explain-btn guide-nav-btn" data-nav-view="' + esc(l.view) + '">' + esc(l.label) + '</button>';
+  }).join(' ');
+  var steps = (d.next_steps || []).length
+    ? '<ol style="margin:8px 0 0;padding-left:18px;font-size:12px;">' + (d.next_steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>'
+    : '';
+  var htmlOut = '<div class="guide-answer-card' + (d.refused ? ' refused' : '') + '">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+    '<strong>' + (d.refused ? 'Refused (Guardrail Active)' : 'Safdo Guide (' + esc(d.mode || guideMode) + ')') + '</strong>' +
+    '<span class="badge ' + (d.refused ? 'danger' : 'ok') + '">' + esc(d.status || 'ADVISORY') + '</span></div>' +
+    '<div style="white-space:pre-line;">' + esc(d.answer || '') + '</div>' +
+    steps +
+    (links ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">' + links + '</div>' : '') +
+    (cites ? '<div class="guide-citations"><strong>Sources:</strong> ' + cites + '</div>' : '') +
+    '</div>';
+  setHTML(out, htmlOut);
+  out.querySelectorAll('.guide-nav-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.dataset.navView;
+      closeGuide();
+      if (v && typeof showView === 'function') showView(v, true);
+    });
+  });
+}
+
+function askGuide(question) {
+  var q = String(question || '').trim();
+  if (!q) return Promise.resolve();
+  return api('/api/v1/guide/ask', { method: 'POST', body: { question: q, mode: guideMode } }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Safdo Guide failed'); return; }
+    renderGuideResponse(res.data || {});
+  });
+}
+
+function explainInGuide(decisionId) {
+  if (!decisionId) return;
+  openGuide();
+  api('/api/v1/guide/explain/' + encodeURIComponent(decisionId) + '?mode=' + encodeURIComponent(guideMode)).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Explain decision failed'); return; }
+    renderGuideResponse(res.data || {});
+  });
+}
+
+function loadCryptoTools() {
+  api('/api/v1/crypto/registry').then(function (res) {
+    if (!res.ok) return;
+    cryptoPresets = (res.data && res.data.presets) || [];
+    var sel = $('crypto-token-preset');
+    if (sel && !sel.options.length && cryptoPresets.length) {
+      cryptoPresets.forEach(function (pr) {
+        var opt = document.createElement('option');
+        opt.value = pr.preset_id;
+        opt.textContent = pr.label;
+        sel.appendChild(opt);
+      });
+      sel.value = 'lookalike_usdt';
+      applyCryptoPreset();
+    }
+  });
+}
+
+function applyCryptoPreset() {
+  var sel = $('crypto-token-preset');
+  if (!sel) return;
+  var pr = cryptoPresets.find(function (p) { return p.preset_id === sel.value; });
+  if (!pr) return;
+  if ($('ct-symbol')) $('ct-symbol').value = pr.symbol || '';
+  if ($('ct-contract')) $('ct-contract').value = pr.contract || '';
+  if ($('ct-verified')) $('ct-verified').checked = !!pr.verified_source;
+  if ($('ct-proxy')) $('ct-proxy').checked = !!pr.proxy_upgradeable;
+  if ($('ct-honeypot')) $('ct-honeypot').checked = !!pr.sell_restricted;
+  if ($('ct-locked')) $('ct-locked').checked = !!pr.liquidity_locked;
+  if ($('ct-liquidity')) $('ct-liquidity').value = String(pr.liquidity_usd || 0);
+}
+
+function runCryptoTokenCheck() {
+  var body = {
+    symbol: ($('ct-symbol') && $('ct-symbol').value) || 'USDT',
+    name: '',
+    contract: ($('ct-contract') && $('ct-contract').value) || '',
+    verified_source: !!($('ct-verified') && $('ct-verified').checked),
+    proxy_upgradeable: !!($('ct-proxy') && $('ct-proxy').checked),
+    sell_restricted: !!($('ct-honeypot') && $('ct-honeypot').checked),
+    liquidity_usd: Number(($('ct-liquidity') && $('ct-liquidity').value) || 0),
+    liquidity_locked: !!($('ct-locked') && $('ct-locked').checked)
+  };
+  return api('/api/v1/crypto/token-check', { method: 'POST', body: body }).then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Token check failed'); return; }
+    var d = res.data || {};
+    var box = $('crypto-token-result');
+    if (!box) return;
+    var findings = (d.findings || []).map(function (f) {
+      return '<li>' + riskBadge(f.severity) + ' ' + esc(f.detail) + '</li>';
+    }).join('');
+    setHTML(box,
+      '<div style="border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;font-size:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+      '<strong>' + esc(d.symbol) + ' · Risk ' + esc(d.risk_score) + '/100</strong>' +
+      '<div>' + decisionBadge(d.verdict) + ' ' + riskBadge(d.risk_tier) + '</div></div>' +
+      '<div class="muted" style="margin-bottom:6px;">' + esc(d.summary || '') + '</div>' +
+      (findings ? '<ul style="margin:0;padding-left:16px;">' + findings + '</ul>' : '') +
+      '</div>'
+    );
+  });
+}
+
+function runCryptoAllowanceScan() {
+  return api('/api/v1/crypto/allowances').then(function (res) {
+    if (!res.ok) { handleFailure(res, 'Allowance scan failed'); return; }
+    var d = res.data || {};
+    var box = $('crypto-allowance-result');
+    if (!box) return;
+    var canRevoke = can('run_task');
+    var rows = (d.allowances || []).map(function (a) {
+      var flags = (a.flags || []).map(function (fl) { return '<code>' + esc(fl) + '</code>'; }).join(' ') || '<span class="muted">none</span>';
+      var btn = a.revoke_recommended
+        ? '<button type="button" class="danger btn-sm propose-revoke-btn" data-alw-id="' + esc(a.allowance_id) + '"' + (canRevoke ? '' : ' disabled title="Read-only role"') + '>Propose Revoke</button>'
+        : '<span class="muted">OK</span>';
+      return '<tr><td><strong>' + esc(a.token_symbol) + '</strong><div class="muted" style="font-size:11px;">' + esc(a.spender_name) + '</div></td>' +
+        '<td><code>' + esc(a.allowance) + '</code></td><td>' + riskBadge(a.risk_tier) + '<div>' + flags + '</div></td><td>' + btn + '</td></tr>';
+    });
+    var changed = setHTML(box, table(['Token & Spender', 'Allowance', 'Risk & Flags', 'Action'], rows, 'No synthetic allowances found.'));
+    if (!changed) return;
+    box.querySelectorAll('.propose-revoke-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        withPending(b, function () {
+          return api('/api/v1/crypto/allowances/propose-revoke', { method: 'POST', body: { allowance_id: b.dataset.alwId } }).then(function (r) {
+            if (!r.ok) { handleFailure(r, 'Propose revoke failed'); return; }
+            toast(r.data.message || 'Revoke staged for human approval', 'ok', 6000);
+            return refreshState();
+          });
+        });
+      });
+    });
+  });
+}
+
+if ($('guide-open-btn')) $('guide-open-btn').addEventListener('click', function () { openGuide(); });
+if ($('guide-close-btn')) $('guide-close-btn').addEventListener('click', closeGuide);
+if ($('safdo-guide-backdrop')) $('safdo-guide-backdrop').addEventListener('click', closeGuide);
+document.querySelectorAll('.guide-mode-btn').forEach(function (b) {
+  b.addEventListener('click', function () { setGuideMode(b.dataset.guideMode); });
+});
+if ($('guide-form')) $('guide-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var inp = $('guide-question');
+  var q = inp ? inp.value.trim() : '';
+  if (!q) return;
+  withPending($('guide-ask-btn'), function () { return askGuide(q); });
+});
+if ($('crypto-token-preset')) $('crypto-token-preset').addEventListener('change', applyCryptoPreset);
+if ($('crypto-token-check-btn')) $('crypto-token-check-btn').addEventListener('click', function () {
+  withPending($('crypto-token-check-btn'), runCryptoTokenCheck);
+});
+if ($('crypto-allowance-scan-btn')) $('crypto-allowance-scan-btn').addEventListener('click', function () {
+  withPending($('crypto-allowance-scan-btn'), runCryptoAllowanceScan);
+});
+loadCryptoTools();
 
 window.SafdoUI = {
   refresh: refreshState,
