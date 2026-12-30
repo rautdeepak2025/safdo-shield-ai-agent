@@ -19,11 +19,11 @@
 }
 *{box-sizing:border-box;}
 [hidden]{display:none!important;}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+html{-webkit-text-size-adjust:100%;}
 body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow-x:hidden;}
 button,input,textarea,select{font-family:inherit;}
 :focus-visible{outline:3px solid #93C5FD;outline-offset:2px;border-radius:6px;}
-.skip-link{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;z-index:200;}
+.skip-link{position:fixed;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;z-index:200;}
 .skip-link:focus{left:8px;}
 .layout{display:flex;min-height:100vh;}
 /* Sidebar */
@@ -72,7 +72,9 @@ main{padding:22px 28px 48px;max-width:1360px;width:100%;}
 @keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
 .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
 /* Tables */
-.table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;}
+.table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border:1px solid var(--border);border-radius:10px;}
+.table-scroll-hint{display:none;font-size:12px;color:var(--muted);margin:0 0 6px;}
+.table-scroll-hint::before{content:"\2194  ";font-weight:700;color:var(--accent);}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
 tbody tr:last-child td,table tr:last-child td{border-bottom:none;}
@@ -87,7 +89,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none;
 .toolbar .field{flex:1;min-width:180px;}
 .toolbar .field.narrow{flex:0 0 200px;}
 .toolbar input,.toolbar select{margin-bottom:0;}
-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;color:#1E293B;font-family:var(--mono);max-width:100%;white-space:pre-wrap;word-break:break-word;}
+pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;font-size:12px;color:#1E293B;font-family:var(--mono);max-width:100%;white-space:pre-wrap;word-break:break-word;}
 /* Buttons */
 .btn,button.primary,button.secondary,button.danger,button.ok{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,transform .05s;text-decoration:none;}
 .btn:active{transform:translateY(1px);}
@@ -187,6 +189,9 @@ svg.spark{width:100%;height:90px;display:block;}
   .topbar{padding:8px 18px;}
   .demo-banner{padding:8px 18px;}
 }
+@media (max-width:640px){
+  .table-scroll-hint{display:block;}
+}
 @media (max-width:600px){
   main{padding:14px 12px 36px;}
   .topbar{padding:8px 12px;gap:8px;}
@@ -205,7 +210,11 @@ svg.spark{width:100%;height:90px;display:block;}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to content</a>
+<!-- Skip link without href="#...": a "#main-content" fragment would fire hashchange, and route()
+     would treat it as an unknown view and switch back to Overview. Script below gives it the same behaviour.
+     position:fixed (CSS above): an absolutely positioned, focusable control placed far off-screen to the
+     left makes WebKit on iPhone-size screens scroll the page back to the top within the first seconds. -->
+<a class="skip-link" tabindex="0" data-skip-target="main-content">Skip to content</a>
 <div id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
   <div class="login-wrap">
     <div class="login-head">
@@ -537,7 +546,8 @@ function viewFromHash() {
 }
 function showView(id, opts) {
   opts = opts || {};
-  if (currentView) scrollPos[currentView] = window.scrollY;
+  opts.sameView = currentView === id;
+  if (currentView && currentView !== id) scrollPos[currentView] = window.scrollY;
   currentView = id;
   document.querySelectorAll('.nav-btn').forEach(function (b) {
     var on = b.dataset.view === id;
@@ -549,8 +559,11 @@ function showView(id, opts) {
   $('view-title').textContent = label;
   document.title = label + ' · __PLATFORM_NAME__ Control Centre';
   closeDrawer();
+  // Only a real view change may move the page scroll. A hash change that lands on
+  // the view already shown (for example the skip link) leaves the scroll alone.
+  if (opts.sameView) return;
   var y = opts.restore && scrollPos[id] !== undefined ? scrollPos[id] : 0;
-  window.scrollTo(0, y);
+  scrollWindowTo(0, y);
   if (id === 'red-team' && !$('red-team-kpis').children.length) { /* wait for click */ }
 }
 function route(restore) {
@@ -631,8 +644,89 @@ function fmtTime(ts) {
 }
 function table(head, rows, emptyText) {
   if (!rows.length) return '<div class="empty">' + esc(emptyText || 'Nothing to show yet.') + '</div>';
-  return '<div class="table-wrap"><table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') +
+  return '<div class="table-scroll-hint" aria-hidden="true">Swipe sideways to see all columns</div><div class="table-wrap"><table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') +
     '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+}
+
+
+/* ---------- Stable DOM updates ----------
+   Auto-refresh used to replace every table with innerHTML, which threw away each
+   table container (scrollLeft back to 0) and could drop focus. setHTML writes new
+   markup only when it differs, and keeps horizontal/vertical scroll offsets of the
+   scroll containers inside the element, the page scroll, and keyboard focus. */
+/* Programmatic page scrolls are always instant. With html{scroll-behavior:smooth}
+   a plain window.scrollTo() starts a smooth animation; in WebKit an in-flight smooth
+   scroll is not cancelled by a later instant scroll, so the startup scroll to the top
+   could pull the page back to 0 shortly after the user had scrolled down (iPhone). */
+/* Skip link (no href): move keyboard focus to the main content without changing the hash. */
+(function () {
+  var link = document.querySelector('.skip-link[data-skip-target]');
+  if (!link) return;
+  function go(e) {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    var main = document.getElementById(link.getAttribute('data-skip-target'));
+    if (!main) return;
+    try { main.focus({ preventScroll: true }); } catch (err) { main.focus(); }
+    var top = main.getBoundingClientRect().top + window.scrollY;
+    scrollWindowTo(0, Math.max(0, Math.round(top)));
+  }
+  link.addEventListener('click', go);
+  link.addEventListener('keydown', go);
+})();
+function scrollWindowTo(x, y) {
+  try { window.scrollTo({ left: x, top: y, behavior: 'instant' }); }
+  catch (e) { window.scrollTo(x, y); }
+}
+var renderedHTML = {};
+function scrollKey(el, idx) {
+  var host = el.parentElement && el.parentElement.id ? el.parentElement.id : (el.id || 'x');
+  return host + '|' + (el.className || el.tagName) + '|' + idx;
+}
+function captureScroll(el) {
+  var saved = { win: [window.scrollX, window.scrollY], inner: {} };
+  var nodes = el.querySelectorAll('.table-wrap, pre');
+  for (var i = 0; i < nodes.length; i++) saved.inner[scrollKey(nodes[i], i)] = [nodes[i].scrollLeft, nodes[i].scrollTop];
+  if (el.matches && el.matches('.table-wrap, pre')) saved.inner.self = [el.scrollLeft, el.scrollTop];
+  var ae = document.activeElement;
+  saved.focus = null;
+  if (ae && ae !== document.body && el.contains(ae)) {
+    saved.focus = { id: ae.id || '', run: ae.getAttribute('data-run') || '', aid: ae.getAttribute('data-id') || '', cls: ae.className || '' };
+  }
+  return saved;
+}
+function restoreScroll(el, saved) {
+  var nodes = el.querySelectorAll('.table-wrap, pre');
+  for (var i = 0; i < nodes.length; i++) {
+    var v = saved.inner[scrollKey(nodes[i], i)];
+    if (v) { nodes[i].scrollLeft = v[0]; nodes[i].scrollTop = v[1]; }
+  }
+  if (saved.inner.self) { el.scrollLeft = saved.inner.self[0]; el.scrollTop = saved.inner.self[1]; }
+  var f = saved.focus;
+  if (f && (document.activeElement === document.body || document.activeElement === null)) {
+    var target = null;
+    if (f.id) target = document.getElementById(f.id);
+    else if (f.run) target = el.querySelector('[data-run="' + f.run + '"]');
+    else if (f.aid) target = el.querySelector('[data-id="' + f.aid + '"]');
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { /* older engines */ } }
+  }
+  if (Math.abs(window.scrollY - saved.win[1]) > 1 || Math.abs(window.scrollX - saved.win[0]) > 1) {
+    scrollWindowTo(saved.win[0], saved.win[1]);
+  }
+}
+/* Returns true when the DOM was changed. */
+function setHTML(el, html) {
+  if (!el) return false;
+  var key = el.id || '';
+  if (key && renderedHTML[key] === html && el.childNodes.length) return false;
+  var saved = captureScroll(el);
+  el.innerHTML = html;
+  if (key) renderedHTML[key] = html;
+  restoreScroll(el, saved);
+  return true;
+}
+function setText(el, text) {
+  if (el && el.textContent !== text) el.textContent = text;
 }
 
 /* ---------- KPI counters ---------- */
@@ -693,10 +787,10 @@ function renderCharts(d) {
   var keys = Object.keys(byDomain);
   var box = $('domain-chart');
   if (!keys.length) {
-    box.innerHTML = '<div class="empty">Run scenarios to populate the chart.</div>';
+    setHTML(box, '<div class="empty">Run scenarios to populate the chart.</div>');
   } else {
     var max = Math.max.apply(null, keys.map(function (k) { var v = byDomain[k]; return v.blocked + v.allowed + v.approval; }));
-    box.innerHTML = keys.map(function (k) {
+    setHTML(box, keys.map(function (k) {
       var v = byDomain[k];
       var total = v.blocked + v.allowed + v.approval;
       function w(n) { return (n / max * 100) + '%'; }
@@ -705,7 +799,7 @@ function renderCharts(d) {
         '<span style="width:' + w(v.allowed) + ';background:#16A34A"></span>' +
         '<span style="width:' + w(v.approval) + ';background:#D97706"></span></div>' +
         '<span class="muted">' + v.blocked + ' / ' + v.allowed + ' / ' + v.approval + '</span></div>';
-    }).join('');
+    }).join(''));
   }
   var svg = $('latency-spark');
   if (!latencyHistory.length) {
@@ -762,7 +856,8 @@ function renderScenarios(d) {
       '<td class="result-cell" data-result-for="' + esc(s.id) + '">' + result + '</td>' +
       '<td>' + '<button class="secondary btn-sm run-one" data-run="' + esc(s.id) + '">Run</button>' + '</td></tr>';
   });
-  $('scenario-table-wrap').innerHTML = table(['ID', 'Scenario', 'Domain', 'Expected', 'Result', 'Action'], rows, 'No scenarios match your filter.');
+  var changed = setHTML($('scenario-table-wrap'), table(['ID', 'Scenario', 'Domain', 'Expected', 'Result', 'Action'], rows, 'No scenarios match your filter.'));
+  if (!changed) return;
   $('scenario-table-wrap').querySelectorAll('.run-one').forEach(function (b) {
     b.addEventListener('click', function () { withPending(b, function () { return runOneScenario(b.dataset.run); }); });
   });
@@ -820,12 +915,12 @@ function runAllScenarios() {
 function renderApprovals(d) {
   var box = $('approvals-body');
   var list = d.all_approvals || [];
-  if (!list.length) { box.innerHTML = '<div class="empty">No approval tickets yet. Run a payment task in Live Agent Activity to create one.</div>'; return; }
+  if (!list.length) { setHTML(box, '<div class="empty">No approval tickets yet. Run a payment task in Live Agent Activity to create one.</div>'); return; }
   var sorted = list.slice().sort(function (a, b) {
     var pa = a.status === 'PENDING_OWNER_APPROVAL' ? 0 : 1, pb = b.status === 'PENDING_OWNER_APPROVAL' ? 0 : 1;
     return pa - pb || (b.created_at || 0) - (a.created_at || 0);
   });
-  box.innerHTML = '<div class="approval-grid">' + sorted.map(function (t) {
+  var changed = setHTML(box, '<div class="approval-grid">' + sorted.map(function (t) {
     var pending = t.status === 'PENDING_OWNER_APPROVAL';
     var critical = t.risk_tier === 'CRITICAL';
     var actions = '';
@@ -841,7 +936,8 @@ function renderApprovals(d) {
       (t.recipient ? '<dt>Recipient</dt><dd><code>' + esc(t.recipient) + '</code></dd>' : '') +
       '<dt>Status</dt><dd>' + statusBadge(t.status) + '</dd>' +
       '<dt>Expires</dt><dd>' + fmtTime(t.expires_at) + '</dd></dl>' + actions + '</article>';
-  }).join('') + '</div>';
+  }).join('') + '</div>');
+  if (!changed) return;
   box.querySelectorAll('.approve-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, true); }); }); });
   box.querySelectorAll('.reject-btn').forEach(function (b) { b.addEventListener('click', function () { withPending(b, function () { return resolveTicket(b.dataset.id, false); }); }); });
 }
@@ -864,12 +960,12 @@ function renderAudit(d) {
     if (q && (e.event_type + ' ' + e.actor + ' ' + e.risk_tier + ' ' + JSON.stringify(e.payload)).toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
-  $('audit-count').textContent = 'Showing ' + events.length + ' of ' + d.events.length + ' recent events';
+  setText($('audit-count'), 'Showing ' + events.length + ' of ' + d.events.length + ' recent events');
   var rows = events.map(function (e) {
     return '<tr><td>' + e.seq + '</td><td>' + esc(e.ts) + '</td><td>' + esc(e.event_type) + '</td><td>' + esc(e.actor) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td><code>' + esc(String(e.event_hash || '').slice(0, 16)) + '…</code></td></tr>';
   });
-  $('audit-table-body').innerHTML = table(['Seq', 'Time', 'Event', 'Actor', 'Risk', 'Hash'], rows, 'No audit events match your filter.');
-  $('audit-verify-box').textContent = JSON.stringify(d.verification, null, 2);
+  setHTML($('audit-table-body'), table(['Seq', 'Time', 'Event', 'Actor', 'Risk', 'Hash'], rows, 'No audit events match your filter.'));
+  setText($('audit-verify-box'), JSON.stringify(d.verification, null, 2));
 }
 
 /* ---------- Kill switch ---------- */
@@ -885,7 +981,7 @@ function renderKillSwitch(d) {
   var rows = states.map(function (s) {
     return '<tr><td><code>' + esc(s.agent_id) + '</code></td><td>' + (s.suspended ? statusBadge('SUSPENDED') : statusBadge('ACTIVE')) + '</td><td>' + esc(s.reason || '') + '</td><td>' + esc(s.updated_by || '') + '</td><td>' + fmtTime(s.updated_at) + '</td></tr>';
   });
-  $('kill-switch-body').innerHTML = table(['Agent', 'State', 'Reason', 'Updated by', 'Updated'], rows, 'No kill switch changes recorded yet. The agent is active.');
+  setHTML($('kill-switch-body'), table(['Agent', 'State', 'Reason', 'Updated by', 'Updated'], rows, 'No kill switch changes recorded yet. The agent is active.'));
 }
 function setKillSwitch(suspend) {
   var opts = suspend
@@ -947,32 +1043,57 @@ function refreshState() {
     renderAudit(d);
     renderKillSwitch(d);
 
-    $('risk-queue-body').innerHTML = table(['Seq', 'Type', 'Risk', 'Actor', 'Detail'], d.risk_queue.map(function (e) {
+    setHTML($('risk-queue-body'), table(['Seq', 'Type', 'Risk', 'Actor', 'Detail'], d.risk_queue.map(function (e) {
       return '<tr><td>' + e.seq + '</td><td>' + esc(e.event_type) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td>' + esc(e.actor) + '</td><td><code>' + esc(JSON.stringify(e.payload).slice(0, 140)) + '</code></td></tr>';
-    }), 'No high-risk events.');
-    $('assets-body').innerHTML = table(['ID', 'Type', 'Name', 'Trust', 'Risk', 'Maturity'], d.assets.map(function (a) {
+    }), 'No high-risk events.'));
+    setHTML($('assets-body'), table(['ID', 'Type', 'Name', 'Trust', 'Risk', 'Maturity'], d.assets.map(function (a) {
       return '<tr><td><code>' + esc(a.asset_id) + '</code></td><td>' + esc(a.asset_type) + '</td><td>' + esc(a.name) + '</td><td>' + statusBadge(a.trust_status) + '</td><td>' + riskBadge(a.risk_level) + '</td><td><span class="badge info">' + esc(a.maturity) + '</span></td></tr>';
-    }));
-    $('guardians-body').innerHTML = table(['ID', 'Name', 'Domain', 'Maturity'], d.guardians.map(function (g) {
+    })));
+    setHTML($('guardians-body'), table(['ID', 'Name', 'Domain', 'Maturity'], d.guardians.map(function (g) {
       return '<tr><td><code>' + esc(g.guardian_id) + '</code></td><td><strong>' + esc(g.display_name) + '</strong><div class="muted">' + esc(g.description) + '</div></td><td>' + esc(g.domain) + '</td><td><span class="badge ok">' + esc(g.maturity) + '</span></td></tr>';
-    }));
-    $('policies-body').innerHTML = table(['Profile', 'Max Auto Risk', 'TTL (s)', 'Strong Auth CRITICAL', 'Max Agents'], d.profiles.map(function (p) {
+    })));
+    setHTML($('policies-body'), table(['Profile', 'Max Auto Risk', 'TTL (s)', 'Strong Auth CRITICAL', 'Max Agents'], d.profiles.map(function (p) {
       return '<tr><td><strong>' + esc(p.tier) + '</strong><div class="muted">' + esc(p.description) + '</div></td><td>' + esc(p.max_auto_risk) + '</td><td>' + esc(p.approval_ttl_seconds) + '</td><td>' + esc(p.require_strong_auth_for_critical) + '</td><td>' + esc(p.max_agents) + '</td></tr>';
-    }));
-    $('incidents-body').innerHTML = table(['Seq', 'Event', 'Risk', 'Reason'], d.incidents.map(function (e) {
+    })));
+    setHTML($('incidents-body'), table(['Seq', 'Event', 'Risk', 'Reason'], d.incidents.map(function (e) {
       return '<tr><td>' + e.seq + '</td><td>' + esc(e.event_type) + '</td><td>' + riskBadge(e.risk_tier) + '</td><td>' + esc(e.payload.reason || JSON.stringify(e.payload).slice(0, 140)) + '</td></tr>';
-    }), 'No incidents recorded.');
-    $('settings-box').textContent = JSON.stringify(d.settings, null, 2);
-    $('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    }), 'No incidents recorded.'));
+    setText($('settings-box'), JSON.stringify(d.settings, null, 2));
+    setText($('last-updated'), 'Updated ' + new Date().toLocaleTimeString());
     applyPermissions();
   }).catch(function (e) { refreshing = false; toast('Network error: ' + e.message, 'danger'); });
 }
 
+/* Pause automatic refreshes while the user is touching, scrolling or typing,
+   and for a short idle period afterwards, so a refresh never lands mid-gesture. */
+var refreshMs = 5000;
+var userActiveUntil = 0;
+var pointerIsDown = false;
+var IDLE_AFTER_ACTIVITY_MS = 1500;
+function noteUserActivity() { userActiveUntil = Date.now() + IDLE_AFTER_ACTIVITY_MS; }
+function userIsBusy() {
+  if (pointerIsDown || Date.now() < userActiveUntil) return true;
+  var ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox') return true;
+  return false;
+}
+[['touchstart', true], ['touchmove', true], ['pointerdown', true]].forEach(function (ev) {
+  document.addEventListener(ev[0], function () { pointerIsDown = true; noteUserActivity(); }, { passive: true, capture: true });
+});
+[['touchend', false], ['touchcancel', false], ['pointerup', false], ['pointercancel', false]].forEach(function (ev) {
+  document.addEventListener(ev[0], function () { pointerIsDown = false; noteUserActivity(); }, { passive: true, capture: true });
+});
+window.addEventListener('scroll', noteUserActivity, { passive: true, capture: true });
+document.addEventListener('wheel', noteUserActivity, { passive: true, capture: true });
+document.addEventListener('keydown', noteUserActivity, { passive: true, capture: true });
+
 function scheduleRefresh() {
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = setInterval(function () {
-    if ($('auto-refresh').checked && !document.hidden && $('login-screen').classList.contains('open') === false) refreshState();
-  }, 5000);
+    if (!$('auto-refresh').checked || document.hidden || $('login-screen').classList.contains('open')) return;
+    if (userIsBusy()) return; // try again on the next tick once the user is idle
+    refreshState();
+  }, refreshMs);
 }
 
 /* ---------- Custom task ---------- */
@@ -1120,7 +1241,13 @@ $('api-token').addEventListener('change', function () { if (!session && tok()) {
 route(false);
 initSession().then(refreshState);
 scheduleRefresh();
-window.SafdoUI = { refresh: refreshState, toast: toast };
+window.SafdoUI = {
+  refresh: refreshState,
+  toast: toast,
+  // Test hook: shorten or restore the auto-refresh interval.
+  setRefreshInterval: function (ms) { refreshMs = Math.max(200, Number(ms) || 5000); scheduleRefresh(); },
+  isUserBusy: userIsBusy
+};
 })();
 </script>
 </body>

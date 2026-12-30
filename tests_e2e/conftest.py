@@ -90,13 +90,19 @@ def judge_url():
 
 
 @pytest.fixture(scope="session")
-def browser():
+def playwright_instance():
+    """One Playwright driver per session (a second sync driver in the same process fails)."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
-        yield b
-        b.close()
+        yield pw
+
+
+@pytest.fixture(scope="session")
+def browser(playwright_instance):
+    b = playwright_instance.chromium.launch()
+    yield b
+    b.close()
 
 
 class PageErrors:
