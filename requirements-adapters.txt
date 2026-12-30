@@ -1,3 +1,10 @@
 # Optional adapter dependencies (kept out of core requirements.txt so Docker image stays lean)
 # Official Model Context Protocol Python SDK from modelcontextprotocol on PyPI
 mcp==1.26.0
+# Official LangGraph SDK from LangChain on PyPI (verified without API keys via StateGraph + interrupt)
+langgraph==1.3.6
+langgraph-checkpoint==4.4.2
+langgraph-prebuilt==1.2.0
+# Note: openai-agents==0.30.0 currently requires mcp>=1.30.0, conflicting with pinned mcp==1.26.0.
+# The OpenAI Agents SDK and CrewAI adapters ship with documented-interface shims and are labeled
+# IMPLEMENTED BUT NOT FULLY VALIDATED until upstream dependency alignment.
