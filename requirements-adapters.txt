@@ -1,0 +1,3 @@
+# Optional adapter dependencies (kept out of core requirements.txt so Docker image stays lean)
+# Official Model Context Protocol Python SDK from modelcontextprotocol on PyPI
+mcp==1.26.0
