@@ -68,3 +68,21 @@ Built by Deepak Raut with help from AI coding tools; all security decisions are 
   - Planned extension points documented in the UI Integrations matrix: AutoGen / Microsoft Agent Framework, Semantic Kernel, Google ADK, LlamaIndex Workflows, AWS Bedrock Agents (`PLANNED`).
 - **10 Cross-Domain Real-Incident Replays (`SIMULATED`):** Synthetic replays modeled on sourced incidents (Arup deepfake CFO, BEC vendor bank change, Bybit signer UI mismatch, address poisoning, CoinDCX/IT-worker fake job malware, SIM swap, Change Healthcare bulk PHI export, CrowdStrike faulty update resilience [not an attack], untrusted DevOps package install, MCP tool poisoning) — 10/10 passing through `GuardEngine`.
 - **14-View Control Centre UI & Static Judge Demo:** Adds **Domain Packs (9)** view, **Integrations** matrix + live `POST /api/v1/guard/decide` playground, and **Real-Incident Replays** section with per-incident source links. Judge and Auditor roles remain strictly read-only.
+
+
+## Plug into any agent framework (v1.1.0)
+
+Safdo Shield AI is the **trust layer for every AI agent** — *one guardian core, many domain packs, any agent framework.* **Crypto is one of 9 pluggable domain packs** (Payments & Banking, Enterprise Procurement & BEC, HR & Recruitment, DevOps & Software Agents, Customer Support, Crypto & Digital Assets, Healthcare Records & Billing, Telecom SIM/OTP, and AI Agent Risks).
+
+| Capability | Module / Endpoint | Status |
+|---|---|---|
+| Universal Guard REST API | `POST /api/v1/guard/decide`, `GET /api/v1/guard/packs`, `/integrations` | `IMPLEMENTED AND TESTED` |
+| 9 Pluggable Domain Packs | `core/domain_packs/` | `IMPLEMENTED AND TESTED` |
+| Python SDK (`safdo_guard/`) | `SafdoClient`, `@guard` decorator | `IMPLEMENTED AND TESTED` |
+| MCP Gateway & LangGraph Adapters | `adapters/mcp_gateway/`, `adapters/langgraph/` (`interrupt()`) | `IMPLEMENTED AND TESTED` |
+| Generic Adapter | `adapters/generic/` | `IMPLEMENTED AND TESTED` |
+| OpenAI Agents SDK & CrewAI Adapters | `adapters/openai_agents/`, `adapters/crewai/` | `IMPLEMENTED BUT NOT FULLY VALIDATED` |
+| 10 Cross-Domain Real-Incident Replays | `core/real_incident_replays.py`, `/api/v1/replays/*` | `SIMULATED` |
+| **Safdo Guide Assistant** (4 modes: Customer, Staff, SOC, Developer) | `core/safdo_guide.py`, `POST /api/v1/guide/ask`, `GET /api/v1/guide/explain/{id}`, floating UI drawer | `IMPLEMENTED AND TESTED` (optional Ollama rewrite off in demo) |
+| **Crypto Token Authenticity Checker & Allowance Scanner** | `core/crypto_checks.py`, `/api/v1/crypto/*`, Domain Packs UI | `SIMULATED` (synthetic data only) |
+| Production Hardening (CSP, security headers, 256 KB body limit, rate limiting) | `app.py`, `/api/health` (`v1.1.0`) | `IMPLEMENTED AND TESTED` |

@@ -27,6 +27,7 @@ def test_health_version_and_security_headers(monkeypatch) -> None:
     csp = r.headers.get("content-security-policy", "")
     assert "frame-ancestors 'none'" in csp
     assert "default-src 'self'" in csp
+    assert "unsafe-eval" not in csp
 
 
 def test_request_size_limit_returns_413(monkeypatch) -> None:

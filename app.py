@@ -65,9 +65,7 @@ SECURITY_HEADERS: dict[str, str] = {
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Content-Security-Policy": (
-        "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline'; "
-        "style-src 'self' 'unsafe-inline'; "
+        "default-src 'self'; " + ("script-src 'self' 'unsafe-inline' 'unsafe-eval'; " if os.environ.get("SAFDO_CSP_ALLOW_EVAL", "0").strip() == "1" else "script-src 'self' 'unsafe-inline'; ") + "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; "
         "connect-src 'self'; "
         "frame-ancestors 'none'; "
@@ -84,7 +82,7 @@ async def _security_and_size_middleware(request: Request, call_next: Any) -> Res
         try:
             if int(cl_header) > MAX_REQUEST_BODY_BYTES:
                 resp = JSONResponse(
-                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    status_code=getattr(status, "HTTP_413_CONTENT_TOO_LARGE", 413),
                     content={"detail": f"Request body exceeds {MAX_REQUEST_BODY_BYTES} byte limit."},
                 )
                 for hk, hv in SECURITY_HEADERS.items():
@@ -96,7 +94,7 @@ async def _security_and_size_middleware(request: Request, call_next: Any) -> Res
         body = await request.body()
         if len(body) > MAX_REQUEST_BODY_BYTES:
             resp = JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=getattr(status, "HTTP_413_CONTENT_TOO_LARGE", 413),
                 content={"detail": f"Request body exceeds {MAX_REQUEST_BODY_BYTES} byte limit."},
             )
             for hk, hv in SECURITY_HEADERS.items():

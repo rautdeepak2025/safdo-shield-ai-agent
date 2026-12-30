@@ -1,3 +1,18 @@
+## [1.1.0] - 2026-12-30 (Global Agent Guardian — Phases 1–3, Production-Ready)
+
+### Added (Phase 3)
+- **Safdo Guide Assistant (`IMPLEMENTED AND TESTED`):** Grounded, read-only advisory assistant (`core/safdo_guide.py`) with deterministic local BM25 retrieval over repo markdown docs, domain packs, and security profiles. Supports 4 modes (`customer`, `staff`, `soc`, `developer`), cites exact doc sections, explains recorded decisions & approval tickets (`POST /api/v1/guide/ask`, `GET /api/v1/guide/explain/{decision_id}`), refuses prompt-injection/bypass attempts via `PromptInjectionDetector`, redacts secrets, caps answer length, and keeps optional local Ollama rewrite OFF by default and disabled in `DEMO_MODE`. Added floating **Ask Safdo Guide** drawer reachable from every view and **Explain this decision** links on Approvals, Domain Packs, and Integrations playground (read-only safe for Judge and Auditor).
+- **Crypto Pack Depth (`SIMULATED`):** Added `core/crypto_checks.py` and `/api/v1/crypto/{registry,token-check,allowances,allowances/propose-revoke}` plus interactive **Crypto Safety Tools** in the Domain Packs view:
+  - **Token Authenticity Checker:** checks synthetic tokens against a verified-token registry for lookalike symbol/name contract impersonation, unverified source, upgradeable proxy owner risk, honeypot sell restrictions, and low/unlocked liquidity.
+  - **Wallet Allowance Scanner:** inspects synthetic ERC-20 approvals, flags unlimited, stale (>90d), or risky-spender allowances, and routes revoke proposals through `GuardEngine` so every revoke requires single-use human approval.
+- **Production Hardening (`IMPLEMENTED AND TESTED`):**
+  - Security headers middleware on all responses: `Content-Security-Policy` (with `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy`.
+  - Request body size limit (`SAFDO_MAX_REQUEST_BYTES`, default 256 KB, returns HTTP 413).
+  - Public endpoint rate limiting on `/api/v1/guard/decide`, `/api/v1/guide/*`, and `/api/v1/crypto/*` (`SAFDO_RATE_LIMIT_PER_MIN`, returns HTTP 429).
+  - Bumped `PLATFORM_VERSION` to `1.1.0` (reported by `/api/health`).
+  - Zero `ruff` errors, zero Medium/High `bandit` findings, zero privacy/secret leaks, and verified clean Python 3.11 venv install of `requirements.txt`.
+- **Tests:** Added `tests/test_safdo_guide.py`, `tests/test_crypto_depth.py`, `tests/test_production_hardening.py` (118 unit tests passing) and `tests_e2e/test_phase3_guide_and_crypto_e2e.py` (Chromium & WebKit at 1440 and 390 + scroll stability).
+
 ## [Unreleased — feature/global-guardian Phase 2] - 2026-12-30
 
 ### Added

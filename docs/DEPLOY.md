@@ -33,3 +33,15 @@ Safdo Shield AI is designed to run **local-first** with zero paid cloud dependen
 - **Start command:** Uses `Procfile` (`uvicorn app:app --host 0.0.0.0 --port $PORT`) with env `DEMO_MODE=1`.
 
 *(Note: Paid platforms such as Railway are intentionally excluded — Safdo Shield AI requires no paid hosting plan.)*
+
+
+---
+
+## Production Hardening (v1.1.0)
+
+- **Health & Version:** `GET /api/health` returns `{"ok": true, "version": "1.1.0", "demo_mode": true, "chain_valid": true}`.
+- **Security Headers:** Every response sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, and a `Content-Security-Policy` with `default-src 'self'; frame-ancestors 'none'` (inline scripts/styles allowed to support the single-file Control Centre UI without external CDN dependencies).
+- **Request-Size Limit:** Controlled via `SAFDO_MAX_REQUEST_BYTES` (default `262144` bytes / 256 KB); oversized requests receive HTTP `413`.
+- **Rate Limiting:** Per-IP sliding-window rate limiting on `/api/v1/guard/decide`, `/api/v1/guide/*`, and `/api/v1/crypto/*` via `SAFDO_RATE_LIMIT_PER_MIN` (default `60` in `DEMO_MODE=1`, `120` otherwise; returns HTTP `429`).
+- **Safe Demo Defaults (`DEMO_MODE=1`):** Synthetic data only, local Ollama rewrite forcibly disabled (`use_local_llm=False`), read-only enforcement for Judge and Auditor roles, and synthetic demo token `safdo-synthetic-demo-token-2026` documented as synthetic only.
+- **Lean Dependencies:** Main runtime uses only `requirements.txt` (5 packages, verified in a clean Python 3.11 virtualenv); optional framework adapters are isolated in `requirements-adapters.txt`.

@@ -55,7 +55,7 @@ def _wait_http(url: str, proc: subprocess.Popen, timeout: float = 30.0) -> None:
 def app_url():
     port = _free_port()
     tmp = tempfile.mkdtemp(prefix="safdo_e2e_")
-    env = dict(os.environ, DEMO_MODE="1", SAFDO_DB_PATH=str(Path(tmp) / "e2e_audit.db"))
+    env = dict(os.environ, DEMO_MODE="1", SAFDO_CSP_ALLOW_EVAL="1", SAFDO_DB_PATH=str(Path(tmp) / "e2e_audit.db"))
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
         cwd=str(REPO_ROOT),
