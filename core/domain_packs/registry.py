@@ -6,12 +6,15 @@ from typing import Any
 
 from core.domain_packs.base import DomainPack
 from core.domain_packs.packs import (
+    AiAgentRisksPack,
     CryptoDigitalAssetsPack,
     CustomerSupportPack,
     DevOpsSoftwarePack,
     EnterpriseProcurementBecPack,
+    HealthcareRecordsBillingPack,
     HrRecruitmentPack,
     PaymentsBankingPack,
+    TelecomSimOtpPack,
 )
 from core.guard_schema import AgentAction
 
@@ -53,5 +56,8 @@ def build_default_domain_packs() -> DomainPackRegistry:
             DevOpsSoftwarePack(),
             CustomerSupportPack(),
             CryptoDigitalAssetsPack(),
+            HealthcareRecordsBillingPack(),
+            TelecomSimOtpPack(),
+            AiAgentRisksPack(),
         ]
     )

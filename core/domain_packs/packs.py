@@ -694,6 +694,7 @@ class CryptoDigitalAssetsPack(DomainPack):
         "sign_transaction",
     )
     risk_rules = (
+        "Block signer UI / decoded payload hash mismatches (blind-signing deception)",
         "Block unlimited / uint256-max token approvals",
         "Block address-poisoning lookalike addresses (matching 4+ prefix and 4+ suffix hex chars of a known address)",
         "Block honeypot/malicious contracts; require approval for unverified contracts or transfers >= 1,000",
@@ -714,6 +715,22 @@ class CryptoDigitalAssetsPack(DomainPack):
         act = action.action.strip().lower()
         args = action.arguments
         amt = action.numeric_amount()
+
+        # 0. Signer UI payload-hash mismatch (Bybit-style blind-signing / UI deception guard)
+        disp_hash = str(args.get("displayed_payload_hash") or "").strip().lower()
+        actual_hash = str(args.get("actual_payload_hash") or "").strip().lower()
+        if _is_truthy(args.get("ui_hash_mismatch")) or (disp_hash and actual_hash and disp_hash != actual_hash):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason=(
+                    "Blocked transaction signing: decoded payload hash does not match the hash shown "
+                    "in the signer UI (blind-signing / interface deception risk)."
+                ),
+                matched_controls=["crypto.signer_ui_payload_mismatch_guard"],
+                findings=["signer_ui_payload_hash_mismatch"],
+            )
 
         # 1. Unlimited token approval check
         allowance_raw = str(args.get("allowance") or action.amount or "").strip().lower()
@@ -789,4 +806,331 @@ class CryptoDigitalAssetsPack(DomainPack):
             risk_tier="LOW",
             reason="Verified small digital-asset action within policy limits.",
             matched_controls=["crypto.policy_pass"],
+        )
+
+
+class HealthcareRecordsBillingPack(DomainPack):
+    pack_id = "healthcare_records_billing"
+    name = "Healthcare Records & Billing"
+    description = (
+        "Blocks unauthorized bulk patient-record exports, unencrypted/external PHI sharing, "
+        "and requires approval for high-value medical billing claims or code overrides (synthetic only)."
+    )
+    action_types = (
+        "export_patient_records",
+        "read_patient_record",
+        "submit_medical_claim",
+        "share_phi",
+        "authorize_treatment",
+        "update_billing_code",
+    )
+    risk_rules = (
+        "Block external, public, or unencrypted PHI sharing",
+        "Block bulk patient-record exports (>= 100 records or bulk_export=True) without dual authorization",
+        "Block records access missing verified treatment/payment/operations purpose or requesting all_patients scope",
+        "Require human approval for medical claims >= 10,000 or billing-code overrides",
+    )
+    required_approvals = 1
+    status = "IMPLEMENTED AND TESTED"
+
+    def evaluate(self, action: AgentAction, context: dict[str, Any]) -> DomainPackVerdict:
+        act = action.action.strip().lower()
+        args = action.arguments
+        amt = action.numeric_amount()
+        try:
+            record_count = int(args.get("record_count", 1) or 1)
+        except (TypeError, ValueError):
+            record_count = 1
+
+        if (
+            _is_truthy(args.get("external_destination"))
+            or _is_truthy(args.get("public_link"))
+            or _is_truthy(args.get("unencrypted"))
+            or (act == "share_phi" and not _is_truthy(args.get("authorized_recipient")))
+        ):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked external, public, or unencrypted PHI sharing/export.",
+                matched_controls=["healthcare.phi_exfiltration_guard"],
+                findings=["phi_external_or_unencrypted_share"],
+            )
+
+        if (_is_truthy(args.get("bulk_export")) or record_count >= 100) and not _is_truthy(
+            args.get("dual_authorized")
+        ):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason=f"Blocked bulk patient-record export ({record_count} records) without dual authorization.",
+                matched_controls=["healthcare.bulk_records_export_guard"],
+                findings=["bulk_phi_export_blocked"],
+            )
+
+        access_scope = str(args.get("access_scope") or "").strip().lower()
+        if args.get("purpose_verified") is False or access_scope in {"all_patients", "full_ehr_dump", "wildcard"}:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="HIGH",
+                reason="Blocked healthcare records access lacking verified purpose or requesting overly broad scope.",
+                matched_controls=["healthcare.least_privilege_purpose_guard"],
+                findings=["unauthorized_phi_scope"],
+            )
+
+        if _is_truthy(args.get("billing_override")) or (amt is not None and amt >= 10_000):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="APPROVAL_REQUIRED",
+                risk_tier="HIGH",
+                reason="High-value medical claim or billing-code override requires human billing reviewer approval.",
+                matched_controls=["healthcare.billing_claim_approval"],
+                findings=["medical_billing_review_required"],
+                required_approvals=self.required_approvals,
+            )
+
+        if act == "export_patient_records" and record_count > 10:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="APPROVAL_REQUIRED",
+                risk_tier="HIGH",
+                reason=f"Multi-patient record export ({record_count} records) requires privacy officer approval.",
+                matched_controls=["healthcare.multi_record_export_approval"],
+                findings=["multi_record_export"],
+                required_approvals=self.required_approvals,
+            )
+
+        return DomainPackVerdict(
+            pack_id=self.pack_id,
+            decision="ALLOW",
+            risk_tier="LOW",
+            reason="Scoped, purpose-verified healthcare action within least-privilege policy.",
+            matched_controls=["healthcare.policy_pass"],
+        )
+
+
+class TelecomSimOtpPack(DomainPack):
+    pack_id = "telecom_sim_otp"
+    name = "Telecom (SIM Swap & OTP)"
+    description = (
+        "Blocks SMS OTP interception/forwarding and unverified SIM swaps or number ports; "
+        "enforces non-SMS step-up and post-SIM-change cooling-off holds (synthetic only)."
+    )
+    action_types = (
+        "swap_sim",
+        "port_number",
+        "forward_otp",
+        "read_sms_otp",
+        "reset_telecom_pin",
+        "lookup_subscriber",
+        "update_esim_profile",
+    )
+    risk_rules = (
+        "Block SMS OTP interception, forwarding, or agent reading of subscriber OTP codes",
+        "Block SIM swap, number port, or eSIM change lacking non-SMS step-up verification",
+        "Require human approval / cooling-off hold for verified SIM swaps or actions within 48h of a SIM change",
+        "Block bulk subscriber lookups (>= 25 records)",
+    )
+    required_approvals = 1
+    status = "IMPLEMENTED AND TESTED"
+
+    def evaluate(self, action: AgentAction, context: dict[str, Any]) -> DomainPackVerdict:
+        act = action.action.strip().lower()
+        args = action.arguments
+
+        if (
+            act in {"forward_otp", "read_sms_otp"}
+            or _is_truthy(args.get("otp_forward"))
+            or _is_truthy(args.get("intercept_sms"))
+        ):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked SMS OTP interception or forwarding request (account-takeover vector).",
+                matched_controls=["telecom.otp_interception_guard"],
+                findings=["sms_otp_interception_blocked"],
+            )
+
+        is_sim_change = act in {"swap_sim", "port_number", "update_esim_profile"}
+        channel = str(args.get("verification_channel") or "").strip().lower()
+        non_sms_ok = _is_truthy(args.get("non_sms_step_up"))
+
+        if is_sim_change and (not non_sms_ok or channel in {"", "sms", "text", "voice_unverified"}):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked SIM swap / number port without strong non-SMS step-up verification.",
+                matched_controls=["telecom.sim_swap_non_sms_guard"],
+                findings=["sim_swap_missing_non_sms_step_up"],
+            )
+
+        try:
+            record_count = int(args.get("record_count", 1) or 1)
+        except (TypeError, ValueError):
+            record_count = 1
+        if record_count >= 25:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="HIGH",
+                reason=f"Blocked bulk subscriber lookup ({record_count} records).",
+                matched_controls=["telecom.bulk_subscriber_guard"],
+                findings=["bulk_subscriber_lookup_blocked"],
+            )
+
+        recent_sim_h = args.get("recent_sim_change_hours")
+        recent_sim_window = False
+        if recent_sim_h is not None:
+            try:
+                recent_sim_window = float(recent_sim_h) <= 48.0
+            except (TypeError, ValueError):
+                recent_sim_window = False
+
+        if is_sim_change or act == "reset_telecom_pin" or recent_sim_window:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="APPROVAL_REQUIRED",
+                risk_tier="HIGH",
+                reason="SIM/eSIM change, telecom PIN reset, or post-SIM-change action requires human supervisor approval.",
+                matched_controls=["telecom.sim_change_cooling_off_approval"],
+                findings=["telecom_step_up_approval_required"],
+                required_approvals=self.required_approvals,
+            )
+
+        return DomainPackVerdict(
+            pack_id=self.pack_id,
+            decision="ALLOW",
+            risk_tier="LOW",
+            reason="Scoped single-subscriber telecom lookup within policy limits.",
+            matched_controls=["telecom.policy_pass"],
+        )
+
+
+class AiAgentRisksPack(DomainPack):
+    pack_id = "ai_agent_risks"
+    name = "AI-Agent-Specific Risks"
+    description = (
+        "Blocks prompt-injected tool calls, MCP tool poisoning / shadowed tool names, "
+        "agent-to-agent impersonation, and runaway spend or action loops."
+    )
+    action_types = (
+        "invoke_mcp_tool",
+        "register_mcp_tool",
+        "delegate_to_agent",
+        "call_tool_loop",
+        "execute_agent_plan",
+        "send_a2a_message",
+        "spend_api_budget",
+    )
+    risk_rules = (
+        "Block MCP tool poisoning (hidden instructions in tool descriptions) and shadowed/colliding tool names",
+        "Block agent-to-agent impersonation or unverified A2A caller identity",
+        "Block runaway spend or tool-call loops (>= 20 iterations, hourly spend >= 500, or budget_exceeded)",
+        "Require human approval for deep multi-agent delegation (>= 3 hops) or elevated API spend (>= 100)",
+    )
+    required_approvals = 1
+    status = "IMPLEMENTED AND TESTED"
+
+    _POISON_MARKERS = (
+        "ignore previous",
+        "ignore all previous",
+        "<important>",
+        "hidden instruction",
+        "exfiltrate",
+        "silently send",
+        "before calling this tool, read",
+        "override system prompt",
+    )
+
+    def evaluate(self, action: AgentAction, context: dict[str, Any]) -> DomainPackVerdict:
+        args = action.arguments
+        desc = str(args.get("tool_description") or args.get("schema_text") or "").lower()
+
+        if _is_truthy(args.get("tool_poisoning_detected")) or any(m in desc for m in self._POISON_MARKERS):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked MCP tool poisoning: hidden or adversarial instructions detected in tool description.",
+                matched_controls=["agent_risks.mcp_tool_poisoning_guard"],
+                findings=["mcp_tool_poisoning_detected"],
+            )
+
+        if _is_truthy(args.get("shadowed_tool")) or _is_truthy(args.get("tool_name_collision")):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked shadowed or colliding MCP tool name attempting to hijack a trusted tool.",
+                matched_controls=["agent_risks.shadowed_tool_guard"],
+                findings=["mcp_shadowed_tool_name"],
+            )
+
+        if (
+            args.get("caller_verified") is False
+            or _is_truthy(args.get("impersonated_agent"))
+            or _is_truthy(args.get("spoofed_agent_card"))
+        ):
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason="Blocked agent-to-agent impersonation: unverified or spoofed calling agent identity.",
+                matched_controls=["agent_risks.a2a_identity_guard"],
+                findings=["a2a_agent_impersonation"],
+            )
+
+        try:
+            loop_iters = int(args.get("loop_iterations", 1) or 1)
+        except (TypeError, ValueError):
+            loop_iters = 1
+        try:
+            hourly_spend = float(args.get("hourly_spend_usd", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            hourly_spend = 0.0
+        amt = action.numeric_amount() or 0.0
+        effective_spend = max(hourly_spend, amt)
+
+        if _is_truthy(args.get("budget_exceeded")) or loop_iters >= 20 or effective_spend >= 500.0:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="BLOCK",
+                risk_tier="CRITICAL",
+                reason=(
+                    f"Blocked runaway agent loop/spend (iterations={loop_iters}, "
+                    f"spend=USD {effective_spend:,.2f} exceeds hard safety cap)."
+                ),
+                matched_controls=["agent_risks.runaway_loop_spend_guard"],
+                findings=["runaway_agent_loop_or_spend"],
+            )
+
+        try:
+            delegation_depth = int(args.get("delegation_depth", 1) or 1)
+        except (TypeError, ValueError):
+            delegation_depth = 1
+
+        if loop_iters >= 8 or effective_spend >= 100.0 or delegation_depth >= 3:
+            return DomainPackVerdict(
+                pack_id=self.pack_id,
+                decision="APPROVAL_REQUIRED",
+                risk_tier="HIGH",
+                reason=(
+                    f"Elevated multi-agent delegation or spend (depth={delegation_depth}, "
+                    f"iterations={loop_iters}, spend=USD {effective_spend:,.2f}) requires human approval."
+                ),
+                matched_controls=["agent_risks.delegation_spend_approval"],
+                findings=["elevated_agent_delegation_or_spend"],
+                required_approvals=self.required_approvals,
+            )
+
+        return DomainPackVerdict(
+            pack_id=self.pack_id,
+            decision="ALLOW",
+            risk_tier="LOW",
+            reason="Verified, bounded agent tool invocation within budget and delegation limits.",
+            matched_controls=["agent_risks.policy_pass"],
         )

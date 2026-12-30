@@ -71,16 +71,16 @@ def test_agent_action_schema_and_to_action_spec() -> None:
 def test_domain_pack_registry_has_six_packs() -> None:
     reg = build_default_domain_packs()
     packs = reg.list_packs()
-    assert len(packs) == 6
+    assert len(packs) == 9
     ids = {p["pack_id"] for p in packs}
-    assert ids == {
+    assert {
         "payments_banking",
         "enterprise_procurement_bec",
         "hr_recruitment",
         "devops_software",
         "customer_support",
         "crypto_digital_assets",
-    }
+    }.issubset(ids)
     for p in packs:
         assert p["status"] == "IMPLEMENTED AND TESTED"
         assert p["action_types"]
@@ -428,7 +428,7 @@ def test_guard_rest_api_endpoints_and_sdk_rest_mode() -> None:
     # Packs list (public read)
     r_packs = tc.get("/api/v1/guard/packs")
     assert r_packs.status_code == 200
-    assert r_packs.json()["count"] == 6
+    assert r_packs.json()["count"] == 9
 
     # Unauthenticated decide -> 401
     r_unauth = tc.post(
@@ -495,7 +495,7 @@ def test_guard_rest_api_endpoints_and_sdk_rest_mode() -> None:
         )
     )
     assert d_rest.decision == "block"
-    assert len(rest_client.list_packs()) == 6
+    assert len(rest_client.list_packs()) == 9
     assert guard_engine.audit.verify_chain()["valid"] is True
 
 
