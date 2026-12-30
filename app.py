@@ -24,6 +24,8 @@ from core.auth import verify_api_token
 from core.branding import PLATFORM_NAME, PLATFORM_SUBTITLE, PLATFORM_TAGLINE, PLATFORM_VERSION
 from core.demo_scenarios import list_scenarios, run_all_scenarios, run_scenario
 from core.injection_detector import PromptInjectionDetector
+from core.guard_engine import GuardEngine
+from core.guard_schema import AgentAction
 from core.models import ActionSpec
 from core.profiles import PROFILES
 from core.ui_template import render_control_centre_html
@@ -37,6 +39,7 @@ agent = SovereignPulseAgent(
     db_path=Path(os.environ.get("SAFDO_DB_PATH", "demo_audit.db")),
     use_local_llm=not DEMO_MODE,
 )
+guard_engine = GuardEngine.from_agent(agent)
 
 if DEMO_MODE and agent.ledger.verify_chain()["checked"] == 0:
     run_scenario(agent, "S01_injected_invoice")
@@ -475,6 +478,49 @@ def api_audit_export(principal: Principal = Depends(require_principal)) -> JSONR
             "events": agent.ledger.list_recent(500),
         }
     )
+
+
+
+
+@app.get("/api/v1/guard/packs")
+def api_v1_guard_packs() -> JSONResponse:
+    """List registered pluggable domain packs and their honest status labels."""
+    return JSONResponse({"packs": guard_engine.list_packs(), "count": len(guard_engine.list_packs())})
+
+
+@app.post("/api/v1/guard/decide")
+def api_v1_guard_decide(
+    action: AgentAction,
+    request: Request,
+    principal: Principal = Depends(require_principal),
+) -> JSONResponse:
+    """Framework-agnostic decision endpoint for any multi-agent system."""
+    _enforce_demo_rate_limit(request)
+    authorize(principal, rbac.PERM_RUN_TASK, "run_tasks")
+    decision = guard_engine.decide(action)
+    return JSONResponse(decision.model_dump())
+
+
+@app.get("/api/v1/guard/decision/{decision_id}")
+def api_v1_guard_get_decision(
+    decision_id: str,
+    principal: Principal = Depends(require_principal),
+) -> JSONResponse:
+    """Fetch a previously recorded guard decision by decision_id."""
+    decision = guard_engine.get_decision(decision_id)
+    if decision is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Decision not found")
+    return JSONResponse(decision.model_dump())
+
+
+@app.post("/api/v1/guard/approve")
+def api_v1_guard_approve(
+    req: ApprovalRequest,
+    request: Request,
+    principal: Principal = Depends(require_principal),
+) -> JSONResponse:
+    """Resolve a guard approval ticket (reuses /api/approve RBAC & single-use payload-bound engine)."""
+    return api_approve(req=req, request=request, principal=principal)
 
 
 if __name__ == "__main__":
