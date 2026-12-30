@@ -53,3 +53,18 @@ Start with [docs/README_overview.md](docs/README_overview.md). Architecture, sec
 ## How it was built
 
 Built by Deepak Raut with help from AI coding tools; all security decisions are deterministic and every change is tested.
+
+## Global Multi-Agent Guardian — Phase 2 (Any Framework, 9 Domain Packs, Real-Incident Replays)
+
+**Positioning:** *The trust layer for every AI agent. One guardian core, many domain packs, any agent framework.*
+
+- **9 Pluggable Domain Packs (`IMPLEMENTED AND TESTED`):** `payments_banking`, `enterprise_procurement_bec`, `hr_recruitment`, `devops_software`, `customer_support`, `crypto_digital_assets` (one pack among 9, now including signer UI payload-hash mismatch detection), `healthcare_records_billing`, `telecom_sim_otp`, and `ai_agent_risks` (MCP tool poisoning, shadowed tool names, A2A impersonation, runaway spend/loops).
+- **Framework Adapters (`adapters/`):**
+  - `adapters/mcp_gateway/` — `IMPLEMENTED AND TESTED` (`mcp==1.26.0`)
+  - `adapters/langgraph/` — `IMPLEMENTED AND TESTED` (`langgraph==1.3.6` with `GuardedToolNode`, `guard_tools()`, and native `interrupt()`)
+  - `adapters/generic/` — `IMPLEMENTED AND TESTED` (`guarded_call()` / `guarded_call_async()`)
+  - `adapters/openai_agents/` — `IMPLEMENTED BUT NOT FULLY VALIDATED` (documented tool-input guardrail shim)
+  - `adapters/crewai/` — `IMPLEMENTED BUT NOT FULLY VALIDATED` (documented `before_tool_call` execution hook shim)
+  - Planned extension points documented in the UI Integrations matrix: AutoGen / Microsoft Agent Framework, Semantic Kernel, Google ADK, LlamaIndex Workflows, AWS Bedrock Agents (`PLANNED`).
+- **10 Cross-Domain Real-Incident Replays (`SIMULATED`):** Synthetic replays modeled on sourced incidents (Arup deepfake CFO, BEC vendor bank change, Bybit signer UI mismatch, address poisoning, CoinDCX/IT-worker fake job malware, SIM swap, Change Healthcare bulk PHI export, CrowdStrike faulty update resilience [not an attack], untrusted DevOps package install, MCP tool poisoning) — 10/10 passing through `GuardEngine`.
+- **14-View Control Centre UI & Static Judge Demo:** Adds **Domain Packs (9)** view, **Integrations** matrix + live `POST /api/v1/guard/decide` playground, and **Real-Incident Replays** section with per-incident source links. Judge and Auditor roles remain strictly read-only.

@@ -80,3 +80,12 @@ Status: IMPLEMENTED AND TESTED.
 5. Switch to "Auditor" and open the Audit Ledger to export evidence as JSON.
 
 The static judge demo (`docs/index.html`) includes a role switcher that shows which views and actions each role has. It is a recorded replay and does not sign in anywhere.
+
+---
+
+## Phase 2 Walkthrough Additions (Global Multi-Agent Guardian)
+
+1. **Overview Positioning & Real-Incident Replays:** Point out the top banner (*The trust layer for every AI agent. One guardian core, many domain packs, any agent framework.*) and click **Run All 10 Replays** to show 10/10 `SIMULATED` cross-domain real incidents (Arup deepfake CFO, BEC vendor bank change, Bybit signer UI mismatch, address poisoning, fake job malware, SIM swap, Change Healthcare bulk PHI export, CrowdStrike faulty update resilience, DevOps untrusted package install, MCP tool poisoning) with sourced links.
+2. **Domain Packs (9) View:** Show that Crypto & Digital Assets is one of 9 pluggable domain packs. Click **Try sample action** on any pack (as Owner) to see a live deterministic decision.
+3. **Integrations View:** Show the 10-framework matrix with honest status labels (`IMPLEMENTED AND TESTED` for MCP, LangGraph, Generic SDK/REST; `IMPLEMENTED BUT NOT FULLY VALIDATED` for OpenAI Agents SDK and CrewAI; `PLANNED` for AutoGen/Agent Framework, Semantic Kernel, Google ADK, LlamaIndex, AWS Bedrock) and run the **Live Decide Playground**.
+4. **Read-Only Role Check:** Switch to **Judge (read-only viewer)** or **Auditor** to confirm both views remain inspectable while all mutating controls are disabled and blocked server-side (`403`).

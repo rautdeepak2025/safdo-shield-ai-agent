@@ -127,3 +127,18 @@ curl -s -X POST http://127.0.0.1:8791/api/v1/guard/decide \\
     "arguments": {"command": "rm -rf /tmp/prod_data"}
   }' | python3 -m json.tool
 \`\`\`
+
+---
+
+## Phase 2 Additions (9 Domain Packs, Framework Matrix & Real-Incident Replays)
+
+### Additional Domain Packs (`GET /api/v1/guard/packs` — 9 Total)
+7. `healthcare_records_billing` — Healthcare Records & Billing (`IMPLEMENTED AND TESTED`)
+8. `telecom_sim_otp` — Telecom (SIM Swap & OTP) (`IMPLEMENTED AND TESTED`)
+9. `ai_agent_risks` — AI-Agent-Specific Risks: MCP tool poisoning, shadowed tools, A2A impersonation, runaway loops/spend (`IMPLEMENTED AND TESTED`)
+
+### 5. `GET /api/v1/guard/integrations`
+Returns the 10-framework integration matrix (MCP Gateway, LangGraph, OpenAI Agents SDK, CrewAI, Generic REST/SDK as built; AutoGen/Agent Framework, Semantic Kernel, Google ADK, LlamaIndex, AWS Bedrock as `PLANNED`) with honest status labels, extension points, doc URLs, and code snippets.
+
+### 6. `GET /api/v1/replays`, `POST /api/v1/replays/run`, `POST /api/v1/replays/run-all`
+List and execute 10 `SIMULATED` cross-domain real-incident replays through `GuardEngine`. Mutating endpoints enforce `PERM_RUN_SCENARIO` (Judge and Auditor receive `403`).

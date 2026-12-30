@@ -1272,10 +1272,10 @@ function renderIntegrations() {
       ? '<a href="' + esc(it.doc_url) + '" target="_blank" rel="noopener noreferrer">Docs</a>'
       : '<code>' + esc(it.doc_url || '') + '</code>';
     return '<tr>' +
-      '<td><strong>' + esc(it.name) + '</strong><div class="muted" style="font-size:12px;"><code>' + esc(it.adapter_path) + '</code> · ' + link + '</div></td>' +
-      '<td>' + statusLabelBadge(it.status) + '</td>' +
-      '<td>' + esc(it.extension_point) + '</td>' +
-      '<td><pre style="margin:0;white-space:pre-wrap;font-size:11px;max-width:340px;">' + esc(it.snippet || '') + '</pre></td>' +
+      '<td style="vertical-align:top;"><strong>' + esc(it.name) + '</strong><div class="muted" style="font-size:12px;"><code>' + esc(it.adapter_path) + '</code> · ' + link + '</div></td>' +
+      '<td style="vertical-align:top;">' + statusLabelBadge(it.status) + '</td>' +
+      '<td style="vertical-align:top;">' + esc(it.extension_point) + '</td>' +
+      '<td style="vertical-align:top;"><pre style="margin:0;white-space:pre;overflow-x:auto;font-size:11px;max-width:280px;max-height:92px;">' + esc(it.snippet || '') + '</pre></td>' +
       '</tr>';
   });
   setHTML(box, table(['Framework', 'Status', 'Extension Point', 'Snippet'], rows, 'Loading framework matrix...'));

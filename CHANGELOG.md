@@ -1,3 +1,13 @@
+## [Unreleased — feature/global-guardian Phase 2] - 2026-12-30
+
+### Added
+- **3 new domain packs (9 total, all `IMPLEMENTED AND TESTED`):** `healthcare_records_billing`, `telecom_sim_otp`, and `ai_agent_risks`, plus Bybit-style signer UI payload-hash mismatch detection in `crypto_digital_assets`.
+- **4 new framework adapters (`adapters/`):** `langgraph` (`IMPLEMENTED AND TESTED` against `langgraph==1.3.6` with `interrupt()`), `generic` (`IMPLEMENTED AND TESTED`), `openai_agents` (`IMPLEMENTED BUT NOT FULLY VALIDATED`), and `crewai` (`IMPLEMENTED BUT NOT FULLY VALIDATED`), each with a 15-line README example. Pinned `langgraph==1.3.6` in `requirements-adapters.txt` only.
+- **10 cross-domain real-incident replays (`SIMULATED`):** `core/real_incident_replays.py` and `/api/v1/replays`, `/api/v1/replays/run`, `/api/v1/replays/run-all` endpoints (10/10 deterministic pass through `GuardEngine`).
+- **Framework integrations catalog API:** `GET /api/v1/guard/integrations` (`core/integrations_catalog.py`).
+- **14-view Control Centre UI & Static Judge Demo (`docs/index.html`):** Added **Domain Packs (9)** view, **Integrations** matrix + live Decide playground, **Real-Incident Replays** section with source links, and Overview positioning line. Judge and Auditor roles remain strictly read-only.
+- **Tests:** Added Phase 2 unit tests (`tests/test_global_guardian_phase2.py`, 105 total unit tests passing) and Phase 2 Playwright E2E tests (`tests_e2e/test_phase2_views_e2e.py`, Chromium & WebKit at 390/820/1440 widths).
+
 # Changelog — Safdo Shield AI
 
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
