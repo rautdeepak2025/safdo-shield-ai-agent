@@ -13,9 +13,9 @@ SIZES = {"mobile": (390, 844), "tablet": (820, 1180), "laptop": (1440, 900)}
 ROLE_VIEWS = {
     "owner": VIEWS,
     "family_approver": ["overview", "approvals", "assets", "policies", "settings"],
-    "security_analyst": ["overview", "risk-queue", "guardians", "audit", "incidents", "red-team", "settings"],
-    "auditor": ["overview", "audit", "settings"],
-    "agent_operator": ["overview", "activity", "assets", "guardians", "kill-switch", "settings"],
+    "security_analyst": ["overview", "risk-queue", "guardians", "domain-packs", "integrations", "audit", "incidents", "red-team", "settings"],
+    "auditor": ["overview", "domain-packs", "integrations", "audit", "settings"],
+    "agent_operator": ["overview", "activity", "assets", "guardians", "domain-packs", "integrations", "kill-switch", "settings"],
     "judge_viewer": VIEWS,
 }
 

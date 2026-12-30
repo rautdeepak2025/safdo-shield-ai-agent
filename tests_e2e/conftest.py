@@ -22,7 +22,7 @@ VIEWS = [
     "risk-queue",
     "approvals",
     "assets",
-    "guardians",
+    "guardians", "domain-packs", "integrations",
     "policies",
     "audit",
     "incidents",
