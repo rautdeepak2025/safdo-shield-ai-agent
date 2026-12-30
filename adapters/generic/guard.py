@@ -23,6 +23,7 @@ def _coerce_action(action: AgentAction | dict[str, Any], fn: Callable[..., Any])
         return action
     payload = dict(action)
     payload.setdefault("action", getattr(fn, "__name__", "tool_call"))
+    payload.setdefault("agent_id", "generic_python_agent")
     payload.setdefault("framework", "generic")
     return AgentAction(**payload)
 
