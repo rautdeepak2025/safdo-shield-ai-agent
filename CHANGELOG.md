@@ -3,6 +3,14 @@
 All notable changes to **Safdo Shield AI** (*Agentic Security & Trust Guardian*) are documented in this file.
 Every capability is labeled honestly as `IMPLEMENTED AND TESTED`, `IMPLEMENTED BUT NOT FULLY VALIDATED`, `SIMULATED`, or `PLANNED`.
 
+## [Unreleased] — Phase 1 Global Agent Guardian [AI-assisted]
+### Added
+- **Universal Action Schema & Guard Decision API** (\`core/guard_schema.py\`, \`core/guard_engine.py\`, \`app.py\`, \`docs/INTEGRATION_API.md\`): Framework-neutral \`AgentAction\` and \`Decision\` models with \`POST /api/v1/guard/decide\`, \`GET /api/v1/guard/decision/{id}\`, \`GET /api/v1/guard/packs\`, and \`POST /api/v1/guard/approve\`, backed by the existing PDP, Approval Engine, Kill Switch, and SHA-256 Audit Chain (\`IMPLEMENTED AND TESTED\`).
+- **6 Pluggable Domain Packs** (\`core/domain_packs/\`): Payments & Banking, Enterprise Procurement & BEC, HR & Recruitment, DevOps & Software Agents, Customer Support Agents, and Crypto & Digital Assets — including address-poisoning lookalike detection and unlimited ERC-20 approval blocks (\`IMPLEMENTED AND TESTED\`, synthetic data only).
+- **Lightweight Python SDK** (\`safdo_guard/\`): \`SafdoClient\` (REST and in-process), \`@guard\` tool decorator, \`ApprovalRequired\` / \`ActionBlocked\` exceptions, and 10-line quickstarts (\`IMPLEMENTED AND TESTED\`).
+- **MCP Gateway Adapter** (\`adapters/mcp_gateway/\`, \`requirements-adapters.txt\`): \`McpGuardBridge\` decision layer, official \`mcp==1.26.0\` stdio proxy server, and synthetic upstream MCP server (\`pay_vendor\`, \`export_customers\`, \`run_shell\`) (decision layer & synthetic upstream \`IMPLEMENTED AND TESTED\`; live third-party MCP client proxy interop \`IMPLEMENTED BUT NOT FULLY VALIDATED\`).
+- **Offline Multi-Agent Cross-Domain Demo** (\`examples/multi_agent_demo.py\`): Scripted Procurement, Support, DevOps, and Treasury/Crypto agents demonstrating block, human approval, and mutated-payload invalidation with valid SHA-256 audit chain (\`IMPLEMENTED AND TESTED\`, connectors \`SIMULATED\`).
+
 ## [v1.0.0] — 2026-12-29 — Submission Candidate [AI-assisted]
 ### Integrated
 - **Complete Competition Documentation & Pitch Pack** (\`docs/\`, \`docs/diagrams/\`, \`docs/deck/\`): Integrated 16 competition docs, 8 Mermaid/SVG/PNG architecture diagrams, demo script, 10-scenario matrix, submission checklist, and rebuilt 14-slide PowerPoint pitch deck (\`IMPLEMENTED AND TESTED\`).

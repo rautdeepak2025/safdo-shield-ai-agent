@@ -30,6 +30,22 @@ DEMO_MODE=1 .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8793
 
 Then open http://127.0.0.1:8793. Demo mode uses synthetic data only. External systems such as banks, wallets and MCP servers are simulated and labelled as such.
 
+## Plug into any agent framework
+
+Safdo Shield AI works as a framework-agnostic trust layer for any multi-agent system, with **crypto as just one of six pluggable domain packs** (Payments & Banking, Enterprise Procurement & BEC, HR & Recruitment, DevOps & Software Agents, Customer Support Agents, and Crypto & Digital Assets).
+
+- **Universal Guard REST API** (\`POST /api/v1/guard/decide\`, \`GET /api/v1/guard/decision/{id}\`, \`GET /api/v1/guard/packs\`) — \`IMPLEMENTED AND TESTED\` (see [docs/INTEGRATION_API.md](docs/INTEGRATION_API.md))
+- **6 Pluggable Domain Packs** (\`core/domain_packs/\`) — \`IMPLEMENTED AND TESTED\`
+- **Python SDK (\`safdo_guard/\`)** with \`SafdoClient\` (REST + in-process) and \`@guard\` decorator — \`IMPLEMENTED AND TESTED\` (see [safdo_guard/README.md](safdo_guard/README.md))
+- **MCP Gateway Adapter (\`adapters/mcp_gateway/\`)** — decision layer & synthetic upstream \`IMPLEMENTED AND TESTED\`; live third-party MCP client proxy interop \`IMPLEMENTED BUT NOT FULLY VALIDATED\`
+- **Framework-specific adapters** (LangGraph, CrewAI, AutoGen, OpenAI Agents SDK) — \`PLANNED\` (Phase 2; use \`safdo_guard\` or the REST API today)
+
+Run the offline multi-agent demo (no external LLM required):
+
+\`\`\`bash
+.venv/bin/python -m examples.multi_agent_demo
+\`\`\`
+
 ## Documentation
 
 Start with [docs/README_overview.md](docs/README_overview.md). Architecture, security model, guardians, demo scenarios, testing and roadmap are all in [docs/](docs/), and [CHANGELOG.md](CHANGELOG.md) lists each version.
