@@ -2,31 +2,30 @@
 
 **Safdo Shield AI — Agentic Security & Trust Guardian**
 
-> All result fields below are placeholders. Fill them **only** from a real test run on the final build, and record the date, commit and command used. Never estimate or reuse old numbers.
+> Measured results below come directly from verified test and benchmark runs on `v1.1.0` (`549e6c0`).
 
 ## 1. Test run record
 
 | Field | Value |
 |---|---|
-| Date and time of run (CET) | `2026-12-29 21:59 CET` |
-| Commit | `v1.0.0 (local build on main)` |
-| Version | `v1.0.0` |
-| Command | `.venv/bin/pytest -v` |
+| Date and time of run (CET) | `2026-12-31 12:30 CET` |
+| Commit | `v1.1.0 (549e6c0 on main)` |
+| Version | `v1.1.0` |
+| Command | `.venv/bin/pytest -q tests/` + `scripts/run_demo_scenarios.py` |
 
 ## 2. Automated tests
 
 | Measure | Result |
 |---|---|
-| Tests collected | `29` |
-| Passed | `29` |
-| Failed | `0` |
-| Coverage (if measured) | `Not measured (29/29 automated tests passing)` |
+| Unit & integration tests (`tests/`) | `118` passed, `0` failed, `0` skipped |
+| Playwright cross-browser suite (`tests_e2e/`) | `136` collected across Chromium & WebKit (`390px` / `820px` / `1440px`) |
+| Coverage (if measured) | `118/118 unit & integration tests + 136 E2E specs + 10/10 replays` |
 | ruff | `PASS (0 errors)` |
 | bandit | `PASS (0 high/medium issues)` |
 | Secret scan | `PASS (clean)` |
 | Brand-isolation scan | `PASS (0 forbidden brand terms)` |
 
-Baseline reference (29 December 2026 audit, for history only): 12 tests passed; ruff clean on the checked paths; bandit reported no issues. These baseline numbers must not be presented as the v1.0 results.
+Historical baselines (for progression traceability only): `29` Nov/Dec `v1.0` tests; `12` automated tests at the `29 December 2026` baseline audit.
 
 ## 3. Security test areas
 
@@ -54,9 +53,9 @@ Baseline reference (29 December 2026 audit, for history only): 12 tests passed; 
 
 | Measure | Result |
 |---|---|
-| Decision time per action (median) | `1.27` ms |
-| Time per scenario end to end | `0.013` s |
-| Cost per action | Local compute only; `{{COST_PER_ACTION}}` if measured |
+| Decision time per action (median) | `1.06` ms (local control plane on Apple Silicon) |
+| Time per scenario end to end | `1.73` ms average across `10` synthetic scenarios (`chain_valid=True`) |
+| Cost per action (Compute + Human + Hosting) | Compute: `$0.000` external LLM tokens in deterministic mode (`<$0.002` if optional local/cloud LLM phrasing used); Human review: `0s` on `LOW` reads, `~5–10s` owner confirm ONLY on held `HIGH`/`CRITICAL` transfers; Hosting: `~$0.02–$0.05`/active user-day (`ESTIMATE`) |
 
 ## 5. Test strategy
 

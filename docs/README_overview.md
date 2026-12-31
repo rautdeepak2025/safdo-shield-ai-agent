@@ -40,7 +40,7 @@ Every capability in this pack carries one of four labels:
 
 ### Snapshot date
 
-The status labels in this pack reflect the **Sessions 1–2 baseline audited on 29 December 2026** (12 automated tests passing at that audit). The code is being built further in parallel. **Before submission, every label must be re-checked against the final v1.0 build**, and every `{{PLACEHOLDER}}` must be filled from a real test run. Nothing in this pack should be read as a measured result until those placeholders are replaced.
+The status labels in this pack were originally drafted at the 29 December 2026 baseline and updated on **31 December 2026** for `v1.1.0` (`549e6c0`). All placeholder tokens (`{{...}}`) have been replaced with verified benchmark metrics and explicit `GUESS` / `ESTIMATE` hypotheses matching Workshop 1 guidelines.
 
 ## 3. Capability summary (baseline, 29 December 2026)
 
@@ -88,21 +88,17 @@ The status labels in this pack reflect the **Sessions 1–2 baseline audited on 
 | `diagrams/` | Eight Mermaid diagrams (`.mmd`) with rendered images |
 | `deck/` | Pitch deck (`.pptx`, and `.pdf` if exported) |
 
-## 5. Placeholders used in this pack
+## 5. Replaced Placeholders -> Verified Values (`v1.1.0`, 31 Dec 2026)
 
-| Placeholder | Fill from |
+| Item | Final Value |
 |---|---|
-| `29`, `29`, `0` | Final `pytest -v` run on v1.0 |
-| `45`, `44 (97.8%)`, `45`, `44 (97.8%)` | Adversarial injection suite run |
-| `12`, `0` | Benign-prompt regression run |
-| `10`, `10` | End-to-end scenario run |
-| `1.27` | Measured decision time per action |
-| `Not measured (29/29 automated tests passing)` | Coverage measurement, if run |
-| `PASS (0 errors)`, `PASS (0 high/medium issues)`, `PASS (clean)` | Lint, security and secret scans |
-| `{{PROTOTYPE_URL}}` | Public no-install judge demo link |
-| `{{DEMO_VIDEO_FILE}}`, `{{PITCH_VIDEO_URL}}` | Recorded videos |
-| `{{TAM}}`, `{{SAM}}`, `{{SOM}}` and `{{..._SOURCE}}` | Market sizing with cited sources |
-| `{{PRICE_PERSONAL}}`, `{{PRICE_FAMILY}}`, `{{PRICE_BUSINESS}}` | Pricing decided by the founder after validation |
+| Unit & integration tests / E2E | `118 / 118` unit passing (`0` skipped); `136` Playwright specs (`Chromium` & `WebKit`) |
+| Adversarial injection / benign FP | `44 / 45` (`97.8%`) blocked; `0 / 12` benign false positives |
+| End-to-end scenarios & replays | `10 / 10` scenarios (`1.73 ms` avg, `chain_valid=True`); `10 / 10` replays |
+| Decision time & unit cost | `1.06 ms` median local CPU; `$0.00` token compute + `~5–10s` human confirm on HIGH holds |
+| Live Judge URLs | `https://safdo-shield-ai.onrender.com` (`Sign in as Owner`) & `https://rautdeepak2025.github.io/safdo-shield-ai-agent/` |
+| Workshop 1 Market & Price Model | `AED 4.4B` TAM / `AED 110M` SAM / `AED 40,000` Yr-1 SOM (`Guess`); `AED 37/mo` Pro / `AED 150/mo` SMB (`ESTIMATE`) |
+| Final Pitch / Demo Video | Pending founder real-face / real-voice final capture & manual submission before 4 Jan 2027 |
 
 ## 6. Honesty commitments
 

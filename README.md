@@ -46,9 +46,12 @@ Run the offline multi-agent demo (no external LLM required):
 .venv/bin/python -m examples.multi_agent_demo
 \`\`\`
 
-## Documentation
+## Documentation & Submission Pack (`v1.1.0`)
 
-Start with [docs/README_overview.md](docs/README_overview.md). Architecture, security model, guardians, demo scenarios, testing and roadmap are all in [docs/](docs/), and [CHANGELOG.md](CHANGELOG.md) lists each version.
+- **Pitch Deck (15 Slides):** [pitch_deck.html](pitch_deck.html) (and [docs/deck/Safdo_Shield_AI_Pitch_Deck.pdf](docs/deck/Safdo_Shield_AI_Pitch_Deck.pdf) / `.pptx`)
+- **Session 1 Canvas (1-Page PDF):** [docs/Safdo_Shield_AI_Session1_Canvas_Page.pdf](docs/Safdo_Shield_AI_Session1_Canvas_Page.pdf)
+- **Technical Dossier & 13-Point Agent Card:** [docs/Safdo_Shield_AI_Technical_Documentation_and_Canvas.pdf](docs/Safdo_Shield_AI_Technical_Documentation_and_Canvas.pdf) & [docs/BUSINESS_CANVAS_AND_AGENT_CARD.md](docs/BUSINESS_CANVAS_AND_AGENT_CARD.md)
+- Start with [docs/README_overview.md](docs/README_overview.md). Architecture, security model, guardians, demo scenarios, testing and roadmap are all in [docs/](docs/), and [CHANGELOG.md](CHANGELOG.md) lists each version.
 
 ## How it was built
 

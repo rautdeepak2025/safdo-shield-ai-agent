@@ -52,15 +52,15 @@ Typical profile:
 - Local models (for example through Ollama) now run well on personal computers, which makes a **local-first** guardian practical.
 - People and organisations want AI help, but they also want **oversight**: to know what an agent did, why, and who approved it.
 
-## 5. Market framing
+## 5. Market framing (Workshop 1 Bottom-Up Model · Honest Certainty Levels)
 
-Market sizing must be supported by cited sources before submission. The figures below are placeholders.
+Pricing and sizing figures below are **explicit Guess-level hypotheses** backed by cited macro fraud statistics (`Explained`) ahead of Q1 2027 user interviews (`0` interviews recorded today). See `BUSINESS_CANVAS_AND_AGENT_CARD.md` for full certainty badges.
 
-| Level | Definition for Safdo Shield AI | Estimate | Source |
+| Level | Definition for Safdo Shield AI | Estimate | Source / Status |
 |---|---|---|---|
-| TAM | People and organisations using AI agents that can act on email, documents, accounts, payments or tools | `{{TAM}}` | `{{TAM_SOURCE}}` |
-| SAM | Privacy-conscious individuals, families and small businesses in the launch regions who use or plan to use such agents | `{{SAM}}` | `{{SAM_SOURCE}}` |
-| SOM | Users realistically reachable in the first three years through open-source, community and partner channels | `{{SOM}}` | `{{SOM_SOURCE}}` |
+| TAM | `10M` global solo operators × `AED 440/yr` est. price (backed by `$21B` 2025 US IC3 losses & `$42.41B` 2026 fraud detection market) | `AED 4.4B / yr` | `GUESS + CITED MACRO STATS` |
+| SAM | `250K` reachable cross-border UAE/GCC & Nordic solo operators & agencies | `AED 110M / yr` | `BOTTOM-UP ESTIMATE` |
+| SOM (Year 1 / Year 3) | Yr 1: `50` solo (`AED 440`) + `10` SMB (`AED 1,800`); Yr 3 target: `1,500` paid seats | `AED 40,000` (Yr 1) | `YEAR-1 PILOT TARGET (GUESS)` |
 
 **Demand evidence:** no customer interviews, surveys or pilots have been documented for Safdo Shield AI yet. Until such evidence exists, the entry should say so plainly and describe the validation plan (see `BUSINESS_MODEL_AND_GO_TO_MARKET.md`). Do not reuse interview counts or cost figures from earlier drafts unless the underlying records are available.
 

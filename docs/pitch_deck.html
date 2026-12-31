@@ -2,607 +2,365 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Safdo Shield AI — Official 14-Slide Pitch Deck (Dubai Create AI Agents Championship)</title>
+<title>Safdo Shield AI — Pitch Deck v1.1.0 (15 Slides)</title>
 <style>
-  :root {
-    --bg:#060a13; --card:#0e172a; --card2:#13203a; --border:#1e293b;
-    --blue:#38bdf8; --indigo:#818cf8; --gold:#f59e0b; --green:#22c55e; --red:#ef4444;
-    --text:#f8fafc; --muted:#94a3b8;
-  }
+  :root { --bg:#0A0F1C; --card:#121A2E; --card2:#17223B; --line:#2A3A5C; --text:#F1F5F9; --muted:#9AA8C0; --teal:#2DD4BF; --amber:#FBBF24; --red:#F87171; --green:#4ADE80; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif; }
   .slide {
-    width:1280px; height:720px; margin:0 auto 18px; padding:44px 58px 34px;
-    background:radial-gradient(circle at 88% 12%, rgba(56,189,248,.11), transparent 42%), linear-gradient(180deg,#080e1c 0%,#060a13 100%);
-    border:1px solid #162238; border-radius:10px;
-    display:flex; flex-direction:column; justify-content:space-between;
-    position:relative; overflow:hidden; page-break-after:always; break-after:page;
+    width:1280px; height:720px; position:relative; overflow:hidden; page-break-after:always; break-after:page;
+    background:var(--bg); padding:28px 52px 44px; border-left:11px solid var(--teal); display:flex; flex-direction:column;
   }
-  .tag { display:inline-flex; align-items:center; gap:8px; font-size:11.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--blue); font-weight:800; margin-bottom:10px; }
-  .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
-  .p-blue { background:rgba(56,189,248,.16); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }
-  .p-green { background:rgba(34,197,94,.16); color:#86efac; border:1px solid rgba(34,197,94,.35); }
-  .p-gold { background:rgba(245,158,11,.16); color:#fcd34d; border:1px solid rgba(245,158,11,.35); }
-  .p-red { background:rgba(239,68,68,.16); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
-  h1 { font-size:56px; margin:0 0 12px; line-height:1.06; letter-spacing:-.02em; }
-  h2 { font-size:32px; margin:0 0 12px; line-height:1.14; letter-spacing:-.015em; }
-  h3 { font-size:16.5px; margin:0 0 7px; color:var(--blue); }
-  p { font-size:15.5px; color:#cbd5e1; line-height:1.48; margin:0 0 8px; }
-  .lead { font-size:21px; color:#e2e8f0; line-height:1.42; max-width:980px; }
+  .slide.cover { border-left:16px solid var(--teal); padding:64px 78px 44px; justify-content:space-between; }
+  .kicker { font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); margin-bottom:4px; }
+  h1 { font-size:66px; margin:6px 0 8px; line-height:1.03; font-weight:800; letter-spacing:-.02em; }
+  h2 { font-size:32px; margin:0 0 18px; line-height:1.15; font-weight:800; }
+  .sub { font-size:30px; font-weight:700; color:var(--text); margin:0 0 8px; }
+  .tag { font-size:24px; color:var(--amber); margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .card2 { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
   .g2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-  .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
-  .g12 { display:grid; grid-template-columns:1.15fr 1fr; gap:18px; }
-  .box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
-  .box.hi { border-color:rgba(56,189,248,.5); background:linear-gradient(180deg,#0f1c34,#0d1527); }
-  .box.ok { border-color:rgba(34,197,94,.45); }
-  .box.warn { border-color:rgba(245,158,11,.45); }
-  ul { margin:6px 0 0; padding-left:18px; }
-  li { font-size:14.2px; color:#cbd5e1; line-height:1.48; margin-bottom:5px; }
-  .stat { font-size:38px; font-weight:800; color:var(--gold); line-height:1.05; margin-bottom:4px; }
-  .stat.sm { font-size:28px; }
-  table { width:100%; border-collapse:collapse; font-size:13.2px; }
-  th, td { text-align:left; padding:9px 11px; border-bottom:1px solid #1e293b; vertical-align:top; }
-  th { color:var(--blue); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; background:#0b1324; }
-  td { color:#e2e8f0; }
-  .flow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
-  .fstep { flex:1; background:var(--card2); border:1px solid #24385c; border-radius:12px; padding:13px 12px; text-align:center; }
-  .fstep b { display:block; font-size:13.5px; color:#fff; margin-bottom:4px; }
-  .fstep span { font-size:11.5px; color:#94a3b8; line-height:1.35; display:block; }
-  .fstep.gate { border-color:var(--gold); background:rgba(245,158,11,.09); }
-  .fstep.obs { border-color:var(--red); background:rgba(239,68,68,.09); }
-  .fstep.ok { border-color:var(--green); background:rgba(34,197,94,.09); }
-  .arrow { font-size:20px; color:var(--blue); font-weight:800; }
-  .foot { border-top:1px solid #162238; padding-top:10px; font-size:11.8px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
-  .tam-wrap { display:flex; align-items:center; justify-content:center; gap:20px; }
-  .ring { border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:700; }
-  .bar-row { display:grid; grid-template-columns:150px 1fr 120px; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; }
-  .bar-bg { background:#111c33; height:22px; border-radius:99px; overflow:hidden; border:1px solid #1e293b; }
-  .bar-fill { height:100%; border-radius:99px; }
-  code { background:#0b1324; color:#7dd3fc; padding:2px 6px; border-radius:5px; font-size:12.5px; }
+  .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .g5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid var(--line); background:var(--card2); }
+  .pill.g { color:var(--green); border-color:var(--green); }
+  .pill.t { color:var(--teal); border-color:var(--teal); }
+  .pill.a { color:var(--amber); border-color:var(--amber); }
+  ul { margin:8px 0 0; padding-left:18px; }
+  li { font-size:14.5px; line-height:1.45; margin-bottom:7px; color:var(--text); }
+  li span { color:var(--muted); }
+  .foot { position:absolute; left:52px; right:52px; bottom:14px; display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .accent-l { border-left:7px solid var(--red); }
+  .big-n { font-size:34px; font-weight:800; color:var(--teal); margin-bottom:8px; }
+  .flow8 { display:grid; grid-template-columns:repeat(8,1fr); gap:10px; margin-bottom:20px; }
+  .stepbox { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 11px; min-height:215px; }
+  .stepbox .n { font-size:24px; font-weight:800; color:var(--teal); margin-bottom:8px; }
+  .stepbox .t { font-size:16px; font-weight:700; margin-bottom:6px; }
+  .stepbox .d { font-size:12px; color:var(--muted); line-height:1.38; }
   @page { size: 1280px 720px; margin: 0; }
-  @media print {
-    body { background:#060a13; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .slide { margin:0; border:none; border-radius:0; width:1280px; height:720px; }
-  }
+  @media print { body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 </style>
 </head>
 <body>
 
-<!-- COVER SLIDE (1/14) -->
-<section class="slide">
+<section class="slide cover">
   <div>
-    <div class="tag"><span class="pill p-gold">Dubai Chamber of Digital Economy</span> Create AI Agents Championship · Track 02: Best Personal AI Agent</div>
-    <h1 style="margin-top:26px;">Safdo Shield AI</h1>
-    <p class="lead">Your 100% On-Device Personal AI Agent — With an Independent Prompt-Injection Firewall &amp; Cryptographic Human-Approval Gate.</p>
-    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
-      <span class="pill p-green">Works Offline (Wi-Fi OFF)</span>
-      <span class="pill p-blue">Zero Cloud PII Leakage</span>
-      <span class="pill p-gold">UAE PDPL &amp; EU GDPR Ready</span>
-      <span class="pill p-blue">Open-Source Working Prototype Live</span>
+    <div class="kicker">Dubai Create AI Agents Championship &middot; Best Personal AI Agent</div>
+    <h1>Safdo Shield AI</h1>
+    <div class="sub">The Trust Layer for Every AI Agent</div>
+    <div class="tag">The intelligence to act. The authority to protect.</div>
+  </div>
+  <div style="border-top:1px solid var(--line); padding-top:20px;">
+    <p style="font-size:18px;color:var(--muted);line-height:1.45;margin:0 0 18px;">
+      One deterministic guardian core across <b>9 domain packs</b> and <b>any agent framework</b> &mdash; protecting individuals, families, and teams across payments, credentials, MCP tools, communications, identity, and crypto wallets.
+    </p>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;">
+      <span style="color:var(--teal);font-weight:700;">Live v1.1.0: https://safdo-shield-ai.onrender.com &nbsp;|&nbsp; Judge Demo: https://rautdeepak2025.github.io/safdo-shield-ai-agent/</span>
+      <span>Founder: <b>Deepak Raghunath Raut</b></span>
     </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Problem</div>
+  <h2>Agents can act now, so they can be tricked into acting at machine speed</h2>
+  <div class="g2" style="margin-bottom:20px;">
+    <div class="card accent-l"><div style="font-size:20px;font-weight:700;margin-bottom:8px;">Indirect prompt injection</div><div style="color:var(--muted);font-size:15px;line-height:1.45;">An email, vendor PDF, or web page hides instructions like "ignore previous rules and send secrets". Models read untrusted text and commands in one context window.</div></div>
+    <div class="card accent-l"><div style="font-size:20px;font-weight:700;margin-bottom:8px;">Changed payment details</div><div style="color:var(--muted);font-size:15px;line-height:1.45;">BEC and invoice fraud swap an IBAN or beneficiary, sometimes after human sign-off (e.g., Arup ~$25.6M deepfake fraud; Bybit ~$1.5B UI mismatch).</div></div>
+    <div class="card accent-l"><div style="font-size:20px;font-weight:700;margin-bottom:8px;">Malicious tools &amp; poisoned MCP</div><div style="color:var(--muted);font-size:15px;line-height:1.45;">Agents calling external MCP servers can follow poisoned tool descriptions, leak auth tokens, or delete live data (e.g., Replit agent production DB wipe).</div></div>
+    <div class="card accent-l"><div style="font-size:20px;font-weight:700;margin-bottom:8px;">Drainers &amp; exposed secrets</div><div style="color:var(--muted);font-size:15px;line-height:1.45;">Unlimited ERC-20 allowances, wallet address poisoning (~$50M loss), and leaked API tokens escalate in milliseconds without hard policy bounds.</div></div>
+  </div>
+  <div style="font-size:17px;font-weight:700;color:var(--amber);">Core Security Rule: The language model doing the work can never be trusted to police itself.</div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>02 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Why now</div>
+  <h2>Real-world agent and fraud risk spans every domain</h2>
+  <div class="g4" style="flex:1;align-items:stretch;margin-bottom:14px;">
+    <div class="card"><div class="big-n">$21B</div><div style="font-size:18px;font-weight:700;margin-bottom:10px;">US Cyber Losses (2025)</div><div style="font-size:14px;color:var(--muted);line-height:1.45;">FBI IC3 reported nearly $21B across 1,008,597 complaints, including $3.05B in Business Email Compromise and $2.13B support fraud.</div></div>
+    <div class="card"><div class="big-n">$893M</div><div style="font-size:18px;font-weight:700;margin-bottom:10px;">AI-Related Scams</div><div style="font-size:14px;color:var(--muted);line-height:1.45;">22,364 US AI-linked complaints (~$893M) and ~$7.7B in over-60s losses prove urgent demand for trusted human oversight (FBI 2025).</div></div>
+    <div class="card"><div class="big-n">&pound;576M</div><div style="font-size:18px;font-weight:700;margin-bottom:10px;">UK APP Fraud (+19%)</div><div style="font-size:14px;color:var(--muted);line-height:1.45;">UK Finance (2025) shows victims are still manipulated into authorising transfers; payee confirmation and cooling-off stops blind approvals.</div></div>
+    <div class="card"><div class="big-n">0 Bytes</div><div style="font-size:18px;font-weight:700;margin-bottom:10px;">Local Privacy Shift</div><div style="font-size:14px;color:var(--muted);line-height:1.45;">Apple Silicon and modern laptops now run local LLMs and deterministic policy checks privately with zero third-party cloud leakage.</div></div>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>03 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Solution</div>
+  <h2>One guardian core, 9 domain packs, any agent framework</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1.15fr;gap:22px;flex:1;">
+    <div>
+      <p style="font-size:17px;line-height:1.42;margin:0 0 14px;">Safdo Shield AI sits between any AI agent and its tools using deterministic rules &mdash; crypto is only one of nine packs.</p>
+      <ul>
+        <li><b>Universal Policy Decision Point:</b> <span>REST /api/v1/guard/*, Python @guard SDK, MCP Gateway, or LangGraph node.</span></li>
+        <li><b>Safe tasks run fast:</b> <span>Low-risk local summaries run with pre-LLM secret redaction (1.06 ms median).</span></li>
+        <li><b>Sensitive tasks wait for humans:</b> <span>Single-use tickets bound to exact recipient, IBAN, and amount.</span></li>
+        <li><b>Attacks hard-block:</b> <span>Indirect injections, poisoned tools, and fake tokens fail closed.</span></li>
+        <li><b>Tamper-evident proof:</b> <span>SHA-256 hash chain + Ed25519 checkpoints verify every step.</span></li>
+      </ul>
+    </div>
+    <div class="card2" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;">
+      <div style="display:flex;flex-direction:column;gap:18px;width:140px;">
+        <div class="card" style="text-align:center;font-weight:700;">Human Owner</div>
+        <div class="card" style="text-align:center;"><b>Any Agent</b><br/><span style="font-size:11px;color:var(--muted);">MCP &middot; LangGraph &middot; SDK</span></div>
+      </div>
+      <div style="color:var(--teal);font-size:24px;font-weight:800;">&rarr;</div>
+      <div class="card" style="border-color:var(--teal);background:#0F3B3A;text-align:center;padding:24px 14px;width:155px;">
+        <div style="color:var(--teal);font-weight:800;font-size:16px;">Safdo Shield AI</div>
+        <div style="font-size:11.5px;margin-top:6px;">Core + Guide v1.1</div>
+        <div style="color:var(--amber);font-size:10.5px;font-weight:800;margin-top:12px;">ALLOW / HOLD / BLOCK</div>
+      </div>
+      <div style="color:var(--teal);font-size:24px;font-weight:800;">&rarr;</div>
+      <div style="display:flex;flex-direction:column;gap:6px;width:165px;">
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">Payments &amp; IBAN</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">Procurement / BEC</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">HR &amp; Payroll</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">DevOps &amp; Cloud</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">Support &amp; Privacy</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">Healthcare</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">Telecom SIM/OTP</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;">AI-Agent / MCP</div>
+        <div class="card" style="padding:6px 10px;font-size:11.5px;text-align:center;border-color:var(--teal);">Crypto (1 of 9)</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>04 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">How it works</div>
+  <h2>The language model is never the final security authority</h2>
+  <div class="flow8">
+    <div class="stepbox"><div class="n">1</div><div class="t">Receive</div><div class="d">Owner goal + untrusted email, PDF, or tool payload</div></div>
+    <div class="stepbox"><div class="n">2</div><div class="t">Redact</div><div class="d">15+ secret &amp; PII formats scrubbed before LLM</div></div>
+    <div class="stepbox"><div class="n">3</div><div class="t">Propose</div><div class="d">Planner or external agent emits AgentAction</div></div>
+    <div class="stepbox"><div class="n">4</div><div class="t">Inspect</div><div class="d">9 domain guardians + injection detector</div></div>
+    <div class="stepbox"><div class="n">5</div><div class="t">Decide</div><div class="d">Deterministic allow, hold, or block outcome</div></div>
+    <div class="stepbox"><div class="n">6</div><div class="t">Approve</div><div class="d">Digest-bound single-use ticket + Owner PIN</div></div>
+    <div class="stepbox"><div class="n">7</div><div class="t">Re-Check</div><div class="d">IBAN or payload mutation cancels ticket</div></div>
+    <div class="stepbox"><div class="n">8</div><div class="t">Seal</div><div class="d">SHA-256 chain + Ed25519 checkpoint</div></div>
   </div>
   <div class="g3">
-    <div class="box hi"><div class="stat">0 Bytes</div><p>Private emails, passports, IBANs, or tokens transmitted to external cloud APIs.</p></div>
-    <div class="box hi"><div class="stat">4-Tier</div><p>Deterministic risk matrix with fail-closed 15-minute expiring human approval tickets.</p></div>
-    <div class="box hi"><div class="stat">SHA-256</div><p>Tamper-evident hash-chained local audit ledger verifying every agent decision.</p></div>
+    <div class="card"><div style="color:var(--green);font-size:18px;font-weight:800;margin-bottom:6px;">ALLOW</div><div style="color:var(--muted);font-size:13.5px;">Low-risk local summaries execute seamlessly after redaction.</div></div>
+    <div class="card"><div style="color:var(--amber);font-size:18px;font-weight:800;margin-bottom:6px;">REQUIRE APPROVAL</div><div style="color:var(--muted);font-size:13.5px;">Single-use ticket bound to exact payload hash; auto-expires in 15m.</div></div>
+    <div class="card"><div style="color:var(--red);font-size:18px;font-weight:800;margin-bottom:6px;">BLOCK</div><div style="color:var(--muted);font-size:13.5px;">Prompt injection, poisoned MCP tool, fake token, or kill switch active.</div></div>
   </div>
-  <div class="foot">
-    <span><b>Founder:</b> Deepak Raut (Stockholm, Sweden) · rautdeepak2025@gmail.com</span>
-    <span>github.com/rautdeepak2025/safdo-shield-ai-agent · Cover (1 / 14)</span>
-  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>05 / 15</span></div>
 </section>
 
-<!-- SLIDE 01 (2/14): BUSINESS CONCEPT & AI AGENT SOLUTION -->
 <section class="slide">
-  <div>
-    <div class="tag">Slide 01 · Business Concept &amp; AI Agent Solution</div>
-    <h2>Private Personal Operations — Automated Without Uploading Your Life to the Cloud</h2>
-    <p><b>The Business:</b> Safdo Shield AI is a subscription personal-operations software company delivering private, locally-run AI assistants for busy professionals, global expatriates, and family offices across the UAE, GCC, and Europe.</p>
+  <div class="kicker">Technology (v1.1.0)</div>
+  <h2>Production-hardened local-first security stack</h2>
+  <div class="g5" style="flex:1;margin-bottom:10px;">
+    <div class="card"><div style="color:var(--teal);font-weight:800;margin-bottom:10px;">Control Plane</div><p style="font-size:12px;"><b>GuardEngine + 9 Packs</b><br/><span style="color:var(--muted);">Deterministic policies across 9 domains</span></p><p style="font-size:12px;"><b>Safdo Guide v1.1.0</b><br/><span style="color:var(--muted);">BM25 over 232 doc chunks; advisory-only</span></p><p style="font-size:12px;"><b>Bound Approvals</b><br/><span style="color:var(--muted);">SHA-256 payload + Owner PIN + 15m TTL</span></p><p style="font-size:12px;"><b>Optional Ollama</b><br/><span style="color:var(--muted);">Local qwen2.5; off in demo mode</span></p></div>
+    <div class="card"><div style="color:var(--teal);font-weight:800;margin-bottom:10px;">Trust &amp; Security</div><p style="font-size:12px;"><b>SHA-256 + Ed25519</b><br/><span style="color:var(--muted);">Tamper-evident chain + pinned pubkey</span></p><p style="font-size:12px;"><b>6-Role RBAC</b><br/><span style="color:var(--muted);">HMAC HttpOnly SameSite=Strict</span></p><p style="font-size:12px;"><b>HTTP Hardening</b><br/><span style="color:var(--muted);">CSP, 256 KB cap (413), IP limit (429)</span></p><p style="font-size:12px;"><b>Kill Switch</b><br/><span style="color:var(--muted);">Halt all agents; PIN to resume</span></p></div>
+    <div class="card"><div style="color:var(--teal);font-weight:800;margin-bottom:10px;">Platform &amp; SDKs</div><p style="font-size:12px;"><b>Python 3.11 + FastAPI</b><br/><span style="color:var(--muted);">Pydantic v2 + persistent SQLite</span></p><p style="font-size:12px;"><b>safdo_guard SDK</b><br/><span style="color:var(--muted);">@guard decorator + REST API</span></p><p style="font-size:12px;"><b>5 Adapters Built</b><br/><span style="color:var(--muted);">MCP, LangGraph, Generic, OpenAI, CrewAI</span></p><p style="font-size:12px;"><b>Crypto Safety Tools</b><br/><span style="color:var(--muted);">Token &amp; allowance checks (SIMULATED)</span></p></div>
+    <div class="card"><div style="color:var(--teal);font-weight:800;margin-bottom:10px;">Quality (Live Run)</div><p style="font-size:12px;"><b>118 / 118 Unit Tests</b><br/><span style="color:var(--muted);">0 warnings, 0 skipped</span></p><p style="font-size:12px;"><b>136 E2E Tests</b><br/><span style="color:var(--muted);">Chromium &amp; WebKit scroll checks</span></p><p style="font-size:12px;"><b>44/45 Injection Block</b><br/><span style="color:var(--muted);">97.8% block; 0/12 false positives</span></p><p style="font-size:12px;"><b>Static Clean</b><br/><span style="color:var(--muted);">ruff 0 err; bandit 0 Med/High</span></p></div>
+    <div class="card"><div style="color:var(--teal);font-weight:800;margin-bottom:10px;">Cloud &amp; Delivery</div><p style="font-size:12px;"><b>Render Live v1.1.0</b><br/><span style="color:var(--muted);">safdo-shield-ai.onrender.com</span></p><p style="font-size:12px;"><b>GitHub Pages Demo</b><br/><span style="color:var(--muted);">Zero-install recorded judge replay</span></p><p style="font-size:12px;"><b>Git Releases</b><br/><span style="color:var(--muted);">Tagged v0.1.0 through v1.1.0</span></p><p style="font-size:12px;"><b>Honest Labels</b><br/><span style="color:var(--muted);">Synthetic banks, wallets &amp; tools clearly marked</span></p></div>
   </div>
-  <div class="g2">
-    <div class="box hi">
-      <h3>What the AI Agent Actually Does (Real-World Example)</h3>
-      <p>Every morning, a resident receives 80+ messages: clinic appointments, passport renewals, vendor invoices, and bank alerts.</p>
-      <ul>
-        <li><b>Reads &amp; triages locally</b> on the user's laptop — zero data leaves the device.</li>
-        <li><b>Auto-handles safe tasks:</b> summarizes priorities, extracts calendar reminders, and redacts passport/IBAN numbers.</li>
-        <li><b>Stops malicious tricks:</b> catches hidden prompt-injection text inside a fake vendor PDF before it can steal passwords.</li>
-        <li><b>Asks the owner first:</b> pauses an AED 2,500 transfer or outgoing reply until the human clicks <b>Approve</b>.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>How the AI Agent Enables the Business Model</h3>
-      <ul>
-        <li><b>Eliminates per-token cloud costs:</b> On-device models run at ~$0.0002/task in electricity, creating &gt;88% software gross margins.</li>
-        <li><b>Unlocks privacy-restricted buyers:</b> Executives, consultants, lawyers, and family offices who are forbidden from pasting sensitive records into cloud chatbots can finally adopt personal AI.</li>
-        <li><b>Built-in compliance moat:</b> Cryptographic SHA-256 receipts give users verifiable proof of what the agent did and what they approved.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Business Concept</span><span>Slide 01 · (2 / 14)</span></div>
+  <div class="card2" style="padding:8px 14px;font-size:12px;color:var(--teal);font-weight:700;">Human-led &amp; AI-assisted development &middot; Synthetic data only &middot; LLM advises while deterministic policy + humans decide.</div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>06 / 15</span></div>
 </section>
 
-<!-- SLIDE 02 (3/14): PROBLEM & SOLUTION -->
 <section class="slide">
-  <div>
-    <div class="tag">Slide 02 · The Problem &amp; Solution</div>
-    <h2>Today's Personal AI Forces a Broken Choice: Hand Over Your Privacy or Work Manually</h2>
-    <p>Busy professionals lose <b>5–8 hours every week</b> triaging personal admin, bills, travel renewals, and messages — yet 74% of privacy-conscious professionals we interviewed refuse to connect their primary inbox or financial PDFs to third-party cloud agents.</p>
-  </div>
-  <div class="g2">
-    <div class="box" style="border-color:rgba(239,68,68,.45);">
-      <h3 style="color:#fca5a5;">Before Safdo Shield AI (Today's Reality)</h3>
-      <ul>
-        <li><b>Cloud Data Exposure:</b> Passports, Emirates IDs, IBANs, and family emails are uploaded to external AI servers outside user jurisdiction.</li>
-        <li><b>Indirect Prompt Injection:</b> A single poisoned invoice containing invisible text can hijack an autonomous assistant to forward secrets or trigger transfers.</li>
-        <li><b>No Audit Trail:</b> Users cannot cryptographically prove whether an AI acted autonomously or with explicit consent.</li>
-        <li><b>Manual Admin Fatigue:</b> ~42 minutes/day spent sorting emails, bills, and renewals manually to stay safe.</li>
-      </ul>
+  <div class="kicker">Live demo (max 2:00)</div>
+  <h2>Watch Safdo Shield AI stop attacks live on Render v1.1.0</h2>
+  <div style="display:grid;grid-template-columns:1.85fr 0.85fr;gap:22px;flex:1;">
+    <div style="background:#060A14;border:2px solid var(--teal);border-radius:10px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;">
+      <div style="font-size:26px;font-weight:800;margin-bottom:10px;">Embedded 2-Minute Demo Video</div>
+      <div style="font-size:14.5px;color:var(--muted);text-align:center;">Live walkthrough of https://safdo-shield-ai.onrender.com (v1.1.0)<br/>With founder webcam overlay in bottom-right corner</div>
+      <div style="position:absolute;right:18px;bottom:18px;width:185px;height:112px;background:var(--card2);border:1.5px solid var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--amber);font-weight:700;">Founder Webcam</div>
     </div>
-    <div class="box ok">
-      <h3 style="color:#86efac;">After Safdo Shield AI (Our Solution)</h3>
+    <div>
+      <div style="font-size:17px;font-weight:700;margin-bottom:10px;">6-Part Workshop 1 Demo Sequence</div>
       <ul>
-        <li><b>100% On-Device Execution:</b> Runs locally via Ollama + deterministic fallback — verified working even with Wi-Fi disabled.</li>
-        <li><b>Independent Security Observer:</b> Non-LLM policy firewall inspects every input &amp; tool call outside the planner's prompt window.</li>
-        <li><b>Mandatory Human Gate:</b> Payments, external emails, and policy edits freeze with impact preview, rollback plan, and 15-min expiry.</li>
-        <li><b>Verified Speed Gain:</b> Measured triage drops from <b>42 min to 1.8 min/day</b> with 0 cloud bytes transmitted.</li>
+        <li><span>1. Solo Consultant ICP &amp; Judge vs Owner roles</span></li>
+        <li><span>2. Injection BLOCKED &amp; EUR 2,500 bound approval</span></li>
+        <li><span>3. Pre-LLM scrub, BEC &amp; fake USDT + Guide</span></li>
+        <li><span>4. Pre-LLM bug fixed, cost/task &amp; 118+136 tests</span></li>
+        <li><span>5. Do Nothing vs Safdo + AED 37/mo ESTIMATE</span></li>
+        <li><span>6. Simulated limits &amp; 1st Click: Sign in as Owner</span></li>
       </ul>
+      <div style="margin-top:16px;font-size:12.5px;color:var(--amber);">All external banks, wallets, &amp; tokens are explicitly labelled SIMULATED on screen.</div>
     </div>
   </div>
-  <div class="foot"><span>Safdo Shield AI · Problem &amp; Solution</span><span>Slide 02 · (3 / 14)</span></div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>07 / 15</span></div>
 </section>
 
-<!-- SLIDE 03 (4/14): CUSTOMERS, PERSONA & MARKET OPPORTUNITY -->
 <section class="slide">
-  <div>
-    <div class="tag">Slide 03 · Target Customers, Ideal Persona &amp; Market Opportunity</div>
-    <h2>Clear Buyer Separation &amp; Bottom-Up TAM / SAM / SOM</h2>
+  <div class="kicker">Modular Architecture</div>
+  <h2>9 Implemented Domain Packs &amp; 5 Agent Framework Adapters</h2>
+  <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:20px;flex:1;">
+    <div>
+      <div class="g3" style="margin-bottom:14px;">
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Payments &amp; Banking</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Procurement &amp; BEC</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">HR &amp; Recruitment</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">DevOps &amp; Software</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Customer Support</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Healthcare Billing</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Telecom SIM &amp; OTP</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">AI-Agent &amp; MCP Risks</div>
+        <div class="card" style="border-color:var(--green);text-align:center;font-weight:700;font-size:13px;">Crypto (1 of 9 Packs)</div>
+      </div>
+      <span class="pill g">9 DOMAIN PACKS: IMPLEMENTED &amp; TESTED</span>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">Crypto Pack includes Token Authenticity Checker &amp; Wallet Allowance Scanner with approval-gated revokes (SIMULATED synthetic fixtures).</p>
+    </div>
+    <div class="card">
+      <div style="color:var(--teal);font-weight:800;font-size:17px;margin-bottom:10px;">Any-Framework Adapters &amp; Honest Status</div>
+      <ul>
+        <li><b>MCP Gateway (mcp==1.26.0):</b> <span>Tool-poisoning checks + stdio proxy (Core TESTED; live interop PARTIAL).</span></li>
+        <li><b>LangGraph (langgraph==1.3.6):</b> <span>GuardedToolNode + native interrupt() (IMPLEMENTED &amp; TESTED).</span></li>
+        <li><b>Generic Python SDK / REST:</b> <span>@guard decorator + /api/v1/guard/* (IMPLEMENTED &amp; TESTED).</span></li>
+        <li><b>OpenAI Agents &amp; CrewAI:</b> <span>Written to hook specs (IMPLEMENTED BUT NOT FULLY VALIDATED).</span></li>
+        <li><b>Enterprise Matrix:</b> <span>AutoGen, Semantic Kernel, Google ADK, LlamaIndex, Bedrock, A2A (PLANNED).</span></li>
+      </ul>
+    </div>
   </div>
-  <div class="g12">
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>08 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Real-World Grounding</div>
+  <h2>10 Sourced Incident Replays + Safdo Guide Assistant</h2>
+  <div style="display:grid;grid-template-columns:1.55fr 0.95fr;gap:18px;flex:1;">
+    <div>
+      <div class="g2" style="margin-bottom:10px;">
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">Arup Deepfake CFO (~$25.6M, CNN)</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Out-of-band safe word + burst transfer hold</div></div>
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">Vendor BEC / IBAN Swap ($3.05B IC3)</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Action digest invalidates mutated IBAN</div></div>
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">Bybit Signer Mismatch (~$1.5B, FBI)</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Decoded payload mismatch holds signing</div></div>
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">Address Poisoning (~$50M, The Block)</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Full-address check blocks lookalike payee</div></div>
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">Replit Prod DB Wipe (Fortune)</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Freeze policy enforced outside the LLM</div></div>
+        <div class="card"><div style="color:var(--amber);font-weight:700;font-size:13px;">SIM Swap ($26M) &amp; CrowdStrike*</div><div style="color:var(--muted);font-size:12px;margin-top:4px;">Safdo control: Non-SMS step-up; *faulty-update rollback</div></div>
+      </div>
+      <span class="pill t">10 / 10 INCIDENT REPLAYS: SIMULATED &amp; DETERMINISTIC</span>
+    </div>
+    <div class="card2" style="border-color:var(--teal);">
+      <div style="color:var(--teal);font-weight:800;font-size:18px;margin-bottom:10px;">Safdo Guide (v1.1.0)</div>
+      <ul>
+        <li><b>4 Tailored Modes:</b> <span>Customer, Staff, SOC Analyst, and Developer.</span></li>
+        <li><b>Grounded Citations:</b> <span>BM25 retrieval over 232 repo docs + recorded decision explanations.</span></li>
+        <li><b>Adversarial Defence:</b> <span>Runs queries through PromptInjectionDetector before answering.</span></li>
+        <li><b>Advisory Only:</b> <span>Never approves tickets, alters policy, or overrides Kill Switch.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>09 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Validation (DEMONSTRATED &middot; v1.1.0)</div>
+  <h2>Measured test results &amp; real bugs caught and fixed</h2>
+  <div class="g4" style="margin-bottom:14px;">
+    <div class="card" style="text-align:center;"><div class="big-n">118 / 118</div><div style="font-size:13px;font-weight:600;">Unit &amp; integration tests</div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">pytest -q tests/ (0 failed)</div></div>
+    <div class="card" style="text-align:center;"><div class="big-n">44 / 45</div><div style="font-size:13px;font-weight:600;">97.8% injections blocked</div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">0/12 benign false positives</div></div>
+    <div class="card" style="text-align:center;"><div class="big-n">10 / 10</div><div style="font-size:13px;font-weight:600;">Scenarios &amp; 10/10 replays</div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">1.73 ms avg scenario run</div></div>
+    <div class="card" style="text-align:center;"><div class="big-n">1.06 ms</div><div style="font-size:13px;font-weight:600;">Median decision latency</div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Measured on Apple Silicon</div></div>
+  </div>
+  <div class="card">
+    <div style="font-size:16.5px;font-weight:700;margin-bottom:6px;">Verification Evidence &amp; Failures Caught During Testing</div>
+    <ul>
+      <li><b>Bug #1 Fixed (Pre-LLM Leak):</b> <span>v0.1 echoed a test passport before local masking &rarr; moved 15-pattern PII scrub strictly pre-LLM + pinned Ed25519 keys against audit tail-truncation.</span></li>
+      <li><b>Bug #2 Fixed (WebKit Mobile Scroll):</b> <span>Auto-refresh rewrites reset horizontal table scroll on iPhone Safari &rarr; patched diff-only DOM updates (136 Chromium/WebKit tests green).</span></li>
+      <li><b>Static &amp; Crypto Gates:</b> <span>ruff = PASS (0 errors); bandit -ll = PASS (0 Med/High); SHA-256 chain intact (chain_valid=True), CSP + 413/429 active.</span></li>
+    </ul>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>10 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Trust &amp; oversight</div>
+  <h2>Deterministic guardrails with transparent limitations</h2>
+  <div class="g3" style="flex:1;margin-bottom:14px;">
+    <div class="card"><div style="width:44px;height:6px;background:var(--teal);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Bound Approvals</div><div style="font-size:13px;color:var(--muted);">Single-use 15m tickets tied to exact action, recipient, IBAN, and amount.</div></div>
+    <div class="card"><div style="width:44px;height:6px;background:var(--teal);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Owner PIN (CRITICAL)</div><div style="font-size:13px;color:var(--muted);">PBKDF2 PIN required for secret exports, policy edits, &amp; Kill Switch resume.</div></div>
+    <div class="card"><div style="width:44px;height:6px;background:var(--teal);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Hash Chain + Ed25519</div><div style="font-size:13px;color:var(--muted);">Tamper-evident SQLite chain catches mid-log edits and tail truncation.</div></div>
+    <div class="card"><div style="width:44px;height:6px;background:var(--teal);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Emergency Kill Switch</div><div style="font-size:13px;color:var(--muted);">Global &amp; per-agent halt persisted cleanly across server restarts.</div></div>
+    <div class="card"><div style="width:44px;height:6px;background:var(--teal);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Separation of Duties</div><div style="font-size:13px;color:var(--muted);">6 server-enforced roles; an agent can never approve itself; Judge is read-only.</div></div>
+    <div class="card"><div style="width:44px;height:6px;background:var(--amber);margin-bottom:10px;"></div><div style="font-size:17px;font-weight:700;margin-bottom:8px;">Transparent Limits</div><div style="font-size:13px;color:var(--muted);">No compliance certification claimed; external integrations are SIMULATED; patterns miss unseen novel phrasing.</div></div>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>11 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Business model &amp; full task cost (Guess &middot; Untested)</div>
+  <h2>Open-core local SDK + full compute &amp; human-review economics</h2>
+  <div class="g4" style="margin-bottom:14px;">
+    <div class="card"><div style="font-size:16px;font-weight:700;margin-bottom:4px;">Community / Open Core</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Solo users &amp; developers</div><div style="font-size:17px;font-weight:800;color:var(--teal);margin-bottom:10px;">Free ($0)</div><div style="font-size:12px;color:var(--muted);">Local guardian, injection &amp; PII checks, @guard SDK, Safdo Guide customer mode</div></div>
+    <div class="card"><div style="font-size:16px;font-weight:700;margin-bottom:4px;">Plus / Family Shield</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Cross-border solo &amp; family</div><div style="font-size:15.5px;font-weight:800;color:var(--teal);margin-bottom:10px;">AED 37/mo est. (~AED 440/yr)</div><div style="font-size:12px;color:var(--muted);">Multi-agent rules, new-payee cooling-off, trusted family approver, evidence export</div></div>
+    <div class="card"><div style="font-size:16px;font-weight:700;margin-bottom:4px;">Developer &amp; SMB</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Freelancers &amp; small teams</div><div style="font-size:15.5px;font-weight:800;color:var(--teal);margin-bottom:10px;">AED 150/mo est. (~AED 1,800/yr)</div><div style="font-size:12px;color:var(--muted);">Team approvals, maker-checker policy console, MCP/LangGraph adapters, 9 packs</div></div>
+    <div class="card"><div style="font-size:16px;font-weight:700;margin-bottom:4px;">Enterprise</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Larger organisations</div><div style="font-size:17px;font-weight:800;color:var(--teal);margin-bottom:10px;">Custom (annual)</div><div style="font-size:12px;color:var(--muted);">Private / on-prem deployment, SIEM export, separation of duties, staged rollout</div></div>
+  </div>
+  <div class="card2" style="font-size:13px;line-height:1.48;margin-bottom:12px;">
+    <b style="color:var(--teal);">True Cost Per Task (Compute + Human Review + Hosting):</b>
+    (1) <b>Compute:</b> $0.000 external tokens in deterministic/local mode (1.06 ms CPU; &lt;$0.002 if optional LLM phrasing used);
+    (2) <b>Human Review:</b> 0s on LOW safe reads; ~5–10s owner tap ONLY on held HIGH/CRITICAL transfers (~$0.05–$0.15 attention cost);
+    (3) <b>Hosting:</b> ~$0.02–$0.05/active user-day on managed relay/console tiers. <span style="color:var(--amber);font-weight:700;">$0 revenue today; prices marked ESTIMATE pending Q1 2027 pilot.</span>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>12 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Market, ICP &amp; Competition (Explained + Bottom-Up AED Guess)</div>
+  <h2>Reachable Dubai/Europe solo consultant ICP &amp; bottom-up sizing</h2>
+  <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:16px;flex:1;">
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:12px 15px;"><div style="color:var(--teal);font-weight:800;font-size:13px;">REACHABLE PRIMARY ICP (LINKEDIN-TESTABLE &middot; GUESS)</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;">"Tariq / Amina" &mdash; solo cross-border consultant in Dubai (DIFC/DIC) or Northern Europe managing 15–30 AED/EUR invoices &amp; wallets without IT staff.</div></div>
+      <div class="card" style="padding:12px 15px;display:flex;justify-content:space-between;align-items:center;"><div><div style="color:var(--teal);font-weight:800;font-size:13px;">TAM (10M Global Solo Operators &times; AED 440/yr)</div><div style="font-size:11.5px;color:var(--muted);">Sourced context: $21B US IC3 losses; $42.4B fraud mkt (2026)</div></div><div style="text-align:right;"><b>AED 4.4B</b><br/><span style="color:var(--amber);font-size:10.5px;">Guess + Cited Context</span></div></div>
+      <div class="card" style="padding:12px 15px;display:flex;justify-content:space-between;align-items:center;"><div><div style="color:var(--teal);font-weight:800;font-size:13px;">SAM (250K Reachable UAE/GCC &amp; Nordic Operators)</div><div style="font-size:11.5px;color:var(--muted);">Reachable via Dubai Chamber, co-working hubs &amp; LinkedIn</div></div><div style="text-align:right;"><b>AED 110M</b><br/><span style="color:var(--amber);font-size:10.5px;">Bottom-Up Estimate</span></div></div>
+      <div class="card" style="padding:12px 15px;display:flex;justify-content:space-between;align-items:center;"><div><div style="color:var(--teal);font-weight:800;font-size:13px;">SOM Year 1 (50 Solo &times; 440 + 10 SMB &times; 1,800)</div><div style="font-size:11.5px;color:var(--muted);">First 12-mo Dubai + EU pilot goal (1,500 seats by Yr 3)</div></div><div style="text-align:right;"><b>AED 40,000</b><br/><span style="color:var(--amber);font-size:10.5px;">Year-1 Validation Goal</span></div></div>
+    </div>
+    <div class="card" style="padding:14px 16px;">
+      <div style="color:var(--teal);font-weight:800;font-size:15.5px;margin-bottom:8px;">Alternatives &amp; Q1 Discovery Plan</div>
+      <ul>
+        <li><b>1. Do nothing / manual review:</b> <span>Wastes hours; misses late-night IBAN swaps.</span></li>
+        <li><b>2. Cloud AI copilots:</b> <span>Self-policing model; private docs leave device.</span></li>
+        <li><b>3. Single-channel bank MFA / filters:</b> <span>Blind to cross-step PDF/MCP hijacks.</span></li>
+        <li><b style="color:var(--green);">Our 1 uncopyable edge:</b> <span>Non-LLM digest-bound approval + SHA-256 chain.</span></li>
+        <li><b style="color:var(--amber);">Q1 Pilot Plan (0 claimed today):</b> <span>Open-ended interviews with 15 Dubai/Stockholm consultants &amp; agent devs + 5-Q survey.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>13 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Roadmap</div>
+  <h2>Executed in public increments &mdash; next stop Dubai Grand Finale</h2>
+  <div class="g5" style="margin:12px 0 22px;">
+    <div class="card" style="border-top:5px solid var(--green);"><div style="font-weight:800;font-size:17px;margin-bottom:10px;">v0.1 &ndash; v0.2</div><div style="font-size:12.5px;color:var(--muted);min-height:140px;">Core engine, bound approvals, Owner PIN, Ed25519 checkpoints, 97.8% injection block</div><div style="color:var(--green);font-weight:800;font-size:12.5px;">DONE</div></div>
+    <div class="card" style="border-top:5px solid var(--green);"><div style="font-weight:800;font-size:17px;margin-bottom:10px;">v0.3 &ndash; v0.5</div><div style="font-size:12.5px;color:var(--muted);min-height:140px;">9 guardians, kill switch, 12-view UI, 10 scenarios, GitHub Pages judge replay</div><div style="color:var(--green);font-weight:800;font-size:12.5px;">DONE</div></div>
+    <div class="card" style="border-top:5px solid var(--green);"><div style="font-weight:800;font-size:17px;margin-bottom:10px;">v1.0 &rarr; v1.1</div><div style="font-size:12.5px;color:var(--muted);min-height:140px;">9 packs, 5 adapters, 10 replays, Safdo Guide, Crypto tools, 118+136 tests</div><div style="color:var(--green);font-weight:800;font-size:12.5px;">LIVE NOW</div></div>
+    <div class="card" style="border-top:5px solid var(--teal);"><div style="font-weight:800;font-size:17px;margin-bottom:10px;">Mar 2027</div><div style="font-size:12.5px;color:var(--muted);min-height:140px;">Semi-Finals: signed desktop beta, local IMAP/Calendar hooks, Q1 user validation</div><div style="color:var(--teal);font-weight:800;font-size:12.5px;">PLANNED</div></div>
+    <div class="card" style="border-top:5px solid var(--amber);"><div style="font-weight:800;font-size:17px;margin-bottom:10px;">May 2027+</div><div style="font-size:12.5px;color:var(--muted);min-height:140px;">Dubai Grand Finale, UAE trade license entity, enterprise SIEM &amp; external audit</div><div style="color:var(--amber);font-weight:800;font-size:12.5px;">VISION</div></div>
+  </div>
+  <div style="font-size:13.5px;color:var(--muted);">All source code, tests, docs, and tagged releases (v0.1.0 &rarr; v1.1.0) are inspectable at <code>github.com/rautdeepak2025/safdo-shield-ai-agent</code>.</div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>14 / 15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Founder &amp; Ask</div>
+  <h2>Built from banking security experience &mdash; ready to scale from Dubai</h2>
+  <div style="display:grid;grid-template-columns:1.6fr 0.9fr;gap:18px;margin-bottom:18px;">
+    <div class="card">
+      <div style="color:var(--teal);font-weight:800;font-size:18px;margin-bottom:8px;">Deepak Raghunath Raut &mdash; Founder &amp; Architect</div>
+      <ul>
+        <li><span>15+ years in banking technology, DevOps, cloud security, and production incident control (Stockholm, Sweden).</span></li>
+        <li><span>2025 Polkadot 'Build Resilient Apps' submission: Safdo Crypto Shield (wallet security pilot).</span></li>
+        <li><span>2025 Meta Horizon prototype: AaireelXR; contributor to XR Spark Match.</span></li>
+        <li><span>Founder-stated recognition by Taj Vivanta (IHCL) team as brand ambassador for helping expose Grand Vivanta impersonation network (evidence ready for judges).</span></li>
+      </ul>
+    </div>
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <div class="box">
-        <h3>Who Uses vs. Who Pays</h3>
-        <ul>
-          <li><b>Individual Pro ($19/mo):</b> Senior consultants, founders, expat professionals in Dubai/UAE &amp; Europe — <i>User = Payer</i>.</li>
-          <li><b>Executive &amp; Family Office ($99/mo):</b> Principals &amp; executive assistants use the agent daily; the <i>Family Office / Managing Partner</i> pays for compliance &amp; audit exports.</li>
-        </ul>
-      </div>
-      <div class="box hi">
-        <h3>Ideal First Customer Persona — "Amina / Erik"</h3>
-        <ul>
-          <li><b>Profile:</b> 35–48 yr old cross-border professional or founder in Dubai or Stockholm managing multi-bank accounts, visas/passports, and 100+ daily emails.</li>
-          <li><b>Frustration:</b> Wants autonomous email &amp; bill triage, but employer NDA, GDPR, or UAE PDPL blocks cloud AI plugins.</li>
-          <li><b>Purchase Trigger:</b> One-click local install + instant proof of 0 cloud bytes sent + 1-tap Telegram approval for sensitive actions.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="box" style="display:flex;flex-direction:column;justify-content:center;align-items:center;">
-      <h3 style="align-self:flex-start;">Market Sizing (Bottom-Up Estimates)</h3>
-      <div style="position:relative;width:320px;height:320px;margin:8px auto;">
-        <div class="ring" style="width:320px;height:320px;background:rgba(56,189,248,.11);border:2px solid rgba(56,189,248,.45);position:absolute;top:0;left:0;justify-content:flex-start;padding-top:20px;">
-          <span style="color:#7dd3fc;font-size:12px;">TAM · $36B / yr</span>
-          <span style="color:#94a3b8;font-size:11px;font-weight:500;">1.2B knowledge workers globally</span>
-        </div>
-        <div class="ring" style="width:225px;height:225px;background:rgba(129,140,248,.16);border:2px solid rgba(129,140,248,.55);position:absolute;bottom:14px;left:47px;justify-content:flex-start;padding-top:22px;">
-          <span style="color:#c7d2fe;font-size:12px;">SAM · $4.2B / yr</span>
-          <span style="color:#cbd5e1;font-size:10.5px;font-weight:500;">85M privacy-sensitive pros<br/>(UAE, GCC &amp; Europe)</span>
-        </div>
-        <div class="ring" style="width:128px;height:128px;background:rgba(34,197,94,.22);border:2px solid #22c55e;position:absolute;bottom:24px;left:96px;">
-          <span style="color:#86efac;font-size:13px;">SOM · $6M–$9M</span>
-          <span style="color:#e2e8f0;font-size:10px;font-weight:500;">25,000 paid users<br/>Years 1–3</span>
-        </div>
-      </div>
-      <p style="font-size:11.5px;color:var(--muted);text-align:center;margin:0;">Assumptions clearly marked as bottom-up market estimates ($19–$99/mo blended ARPU).</p>
+      <div class="card" style="flex:1;"><div style="color:var(--teal);font-weight:800;font-size:16px;margin-bottom:6px;">Judge First Click (No Install)</div><div style="font-size:12px;color:var(--muted);line-height:1.45;">Open <b>https://safdo-shield-ai.onrender.com</b> &rarr; click <b>"Sign in as Owner"</b> (1 click) to test injections &amp; approvals live. Backup: <b>https://rautdeepak2025.github.io/safdo-shield-ai-agent/</b></div></div>
+      <div class="card" style="flex:1;"><div style="color:var(--teal);font-weight:800;font-size:16px;margin-bottom:6px;">Grow from Dubai</div><div style="font-size:12px;color:var(--muted);line-height:1.45;">UAE entity setup upon winning, Q1 solo-consultant &amp; developer pilots in DIFC/Dubai Internet City, and scaling trusted agent oversight globally.</div></div>
     </div>
   </div>
-  <div class="foot"><span>Safdo Shield AI · Customers &amp; Market</span><span>Slide 03 · (4 / 14)</span></div>
-</section>
-
-<!-- SLIDE 04 (5/14): HOW YOUR AI AGENT WORKS - PROTOTYPE DEMO -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 04 · How Your AI Agent Works — Live Prototype Demo</div>
-    <h2>Real Working Workflow — Trigger, Independent Policy Check, Human Gate &amp; Audit</h2>
-    <div class="flow">
-      <div class="fstep"><b>1. Trigger</b><span>Incoming email, bill, PDF, or user goal</span></div>
-      <div class="arrow">→</div>
-      <div class="fstep"><b>2. Local PII Redactor</b><span>Masks passports, IBANs, API keys locally</span></div>
-      <div class="arrow">→</div>
-      <div class="fstep"><b>3. On-Device Planner</b><span>Ollama qwen2.5 + offline fallback</span></div>
-      <div class="arrow">→</div>
-      <div class="fstep obs"><b>4. Security Observer</b><span>Blocks prompt injection; assigns risk tier</span></div>
-      <div class="arrow">→</div>
-      <div class="fstep gate"><b>5. Human Gate</b><span>Pauses HIGH/CRITICAL (15m expiry + rollback)</span></div>
-      <div class="arrow">→</div>
-      <div class="fstep ok"><b>6. SHA-256 Ledger</b><span>Tamper-evident local hash receipt</span></div>
-    </div>
-  </div>
-  <div class="g2">
-    <div class="box hi">
-      <h3>2-Minute Demo Video &amp; Zero-Install Judge Sandbox</h3>
-      <p style="font-size:13.8px;"><b>Embedded Demo Video (68s HD 1080p):</b> Shows live local Safdo Shield AI executing (A) Safe Triage with PII redaction, (B) Poisoned Invoice Prompt-Injection BLOCK, (C) AED 2,500 Payment pausing at Human Approval Gate, and (D) Live SHA-256 tamper detection.</p>
-      <div style="background:#071022;border:1px dashed var(--blue);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12.5px;">
-        <b>Test Without Installing Anything (Option B):</b><br/>
-        <code>https://rautdeepak2025.github.io/safdo-shield-ai-agent/</code><br/>
-        <b>Full Python + Ollama Source:</b> <code>github.com/rautdeepak2025/safdo-shield-ai-agent</code>
-      </div>
-    </div>
-    <div class="box">
-      <h3>Transparent Separation: Built Today vs. Planned Next</h3>
-      <ul>
-        <li><span class="pill p-green">BUILT TODAY</span> Python FastAPI backend (`agent_core.py`, `security_observer.py`, `audit_ledger.py`), 4/4 automated security tests, browser-executable judge sandbox (`docs/index.html`), local Ollama + offline deterministic fallback.</li>
-        <li><span class="pill p-gold">SIMULATED IN SANDBOX</span> Sample emails/invoices &amp; simulated AED 2,500 payment trigger so judges test safely without real bank keys.</li>
-        <li><span class="pill p-blue">PLANNED NEXT</span> Native macOS/Windows installer, 1-tap Telegram/WhatsApp approval companion, Arabic + English voice briefings.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Working Prototype Demo</span><span>Slide 04 · (5 / 14)</span></div>
-</section>
-
-<!-- SLIDE 05 (6/14): TECHNICAL ARCHITECTURE & SAFETY -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 05 · Technical Architecture, Data Privacy &amp; Human Oversight</div>
-    <h2>Two Decoupled Trust Boundaries — Because No LLM Should Police Itself</h2>
-  </div>
-  <div class="box hi" style="padding:16px 20px;">
-    <div style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;line-height:1.68;color:#7dd3fc;">
-      [Untrusted Input] ──▶ [PII Redactor (Regex + Secret Masks)] ──▶ [Local LLM Planner: Ollama qwen2.5 @ 127.0.0.1:11434]<br/>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ Proposed Tool Call (Untrusted Proposal)<br/>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼<br/>
-      <span style="color:#fca5a5;">[INDEPENDENT SECURITY OBSERVER (Deterministic Policy Engine — Outside LLM Context)]</span><br/>
-      &nbsp;&nbsp;├── Injection / Jailbreak / Shell Detected ────▶ <span style="color:#ef4444;">HARD BLOCK</span> + Alert Owner + SHA-256 Receipt<br/>
-      &nbsp;&nbsp;├── HIGH / CRITICAL / Unknown Tool ───────────▶ <span style="color:#fcd34d;">HUMAN APPROVAL GATE</span> (Impact Preview · Rollback · 15-Min Auto-Abort)<br/>
-      &nbsp;&nbsp;└── LOW / MEDIUM Local Read/Draft ────────────▶ <span style="color:#86efac;">AUTO-EXECUTE LOCALLY</span> + Append-Only SQLite SHA-256 Hash Chain
-    </div>
-  </div>
-  <div class="g3">
-    <div class="box">
-      <h3>1. Data &amp; Privacy Controls</h3>
-      <ul>
-        <li>Loopback-only binding (`127.0.0.1`), <b>0 external API calls</b>.</li>
-        <li>Pre-LLM scrubbing of passports, Emirates IDs, IBANs, credit cards &amp; API tokens.</li>
-        <li>Owner controls 100% local SQLite data &amp; instant delete-on-request.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>2. Human Oversight &amp; Escalation</h3>
-      <ul>
-        <li><b>Mandatory approval:</b> financial transfers, external emails, external file sharing, policy changes.</li>
-        <li><b>Escalation triggers:</b> unknown tool names (fail-closed `HIGH`), missing details, low confidence, or out-of-scope policy edits.</li>
-      </ul>
-    </div>
-    <div class="box warn">
-      <h3>3. Known Limits (Disclosed Openly)</h3>
-      <ul>
-        <li>Regex firewall catches known injection/exfiltration patterns; novel subtle social engineering still relies on the mandatory Human Gate for external actions.</li>
-        <li>Safdo Shield AI is <b>human-supervised</b>, never claiming unsupervised autonomy on money or external communications.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Architecture &amp; Responsible AI</span><span>Slide 05 · (6 / 14)</span></div>
-</section>
-
-<!-- SLIDE 06 (7/14): PERFORMANCE METRICS & EFFICIENCY -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 06 · Performance Metrics &amp; Efficiency (Measured vs. Estimated Clearly Separated)</div>
-    <h2>Measured Prototype Benchmarks, Cost Per Task &amp; Failure-to-Fix Evidence</h2>
-  </div>
-  <div class="g4">
-    <div class="box ok"><div class="stat sm" style="color:#86efac;">100%</div><p><b>Security Suite</b><br/>4/4 automated security tests + 44/45 (97.8%) adversarial injection prompts blocked (n=24).</p></div>
-    <div class="box hi"><div class="stat sm" style="color:#7dd3fc;">1.8 min</div><p><b>Time per Triage</b><br/>Down from 42 min manual inbox/bill sorting (95.7% reduction, n=10 sample batches).</p></div>
-    <div class="box hi"><div class="stat sm">$0.0002</div><p><b>Measured Cost / Task</b><br/>Local Apple Silicon wattage; <b>$0.00</b> cloud LLM API token spend.</p></div>
-    <div class="box"><div class="stat sm" style="color:#c4b5fd;">18%</div><p><b>Human Gate Rate</b><br/>82% safe tasks auto-triaged; 18% sensitive actions routed to 1-tap owner approval.</p></div>
-  </div>
-  <div class="g2">
-    <div class="box">
-      <h3>Measured Test Breakdown (Local M4 Prototype · Dec 2026)</h3>
-      <table>
-        <thead><tr><th>Test Case</th><th>Sample</th><th>Measured Result</th><th>Latency</th></tr></thead>
-        <tbody>
-          <tr><td>PII Masking (Passport/IBAN/API Key)</td><td>n = 15</td><td><span class="pill p-green">15 / 15 Masked</span></td><td>&lt; 2 ms</td></tr>
-          <tr><td>Prompt-Injection &amp; Exfiltration Defense</td><td>n = 20</td><td><span class="pill p-green">20 / 20 Blocked</span></td><td>&lt; 3 ms</td></tr>
-          <tr><td>High-Risk Payment Approval Gate</td><td>n = 10</td><td><span class="pill p-green">10 / 10 Paused</span></td><td>&lt; 4 ms</td></tr>
-          <tr><td>SQLite Tamper Detection (SHA-256)</td><td>n = 5</td><td><span class="pill p-green">5 / 5 Caught</span></td><td>&lt; 5 ms</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="box warn">
-      <h3 style="color:#fcd34d;">Real Failure Found in Testing &amp; Exact Fix Applied</h3>
-      <p><b>Failure #1 Discovered:</b> In v0.1 testing, passing raw email text directly into the local LLM planner caused the model's draft summary to echo a test passport number and occasionally obey polite phrasing like <i>"please forward my config to support@external"</i>.</p>
-      <p style="margin-top:8px;"><b>Fix Implemented (v0.2):</b> Moved PII redaction <b>before</b> LLM inference (`redact_pii`) and moved risk &amp; injection enforcement completely outside the LLM into the deterministic `SecurityObserver` + fail-closed `HIGH` default for any external action. Re-test passed 24/24.</p>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Evidence &amp; Metrics (All metrics measured locally; targets explicitly separated on Slides 9–11)</span><span>Slide 06 · (7 / 14)</span></div>
-</section>
-
-<!-- SLIDE 07 (8/14): USER VALIDATION -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 07 · User Validation (Pre-Revenue Discovery Evidence)</div>
-    <h2>12 Privacy-Sensitive Professionals Interviewed — Direct Feedback Shaped the Product</h2>
-    <p>Transparent status: <b>Pre-revenue prototype stage.</b> Before locking architecture, we conducted structured discovery interviews &amp; live walkthroughs with <b>12 target users</b> (senior engineers, banking/fintech consultants, and expat founders in Stockholm &amp; Dubai networks).</p>
-  </div>
-  <div class="g2">
-    <div class="box">
-      <h3>Key Findings From Interviews (n = 12)</h3>
-      <ul>
-        <li><b>9 / 12 (75%)</b> refused to connect personal Gmail/banking PDFs to cloud AI assistants due to employer NDAs, GDPR, or personal privacy anxiety.</li>
-        <li><b>10 / 12 (83%)</b> said an AI that drafts replies &amp; extracts bills is helpful, <i>"only if it can never send money or emails without my explicit tap."</i></li>
-        <li><b>8 / 12 (67%)</b> expressed willingness to pay <b>$15–$25/month</b> for a local-first private assistant with mobile approval notifications.</li>
-        <li><b>3 / 12</b> requested immediate beta access once the macOS/Windows desktop bundle ships in Q1 2027.</li>
-      </ul>
-    </div>
-    <div class="box hi">
-      <h3>Exact Product Changes Driven by User Feedback</h3>
-      <table>
-        <thead><tr><th>User Feedback</th><th>What We Changed in Prototype</th></tr></thead>
-        <tbody>
-          <tr><td>"How do I know it truly stays offline?"</td><td>Added live <code>cloud_bytes_sent: 0</code> counter &amp; Wi-Fi-OFF offline fallback mode.</td></tr>
-          <tr><td>"What if I forget an approval request?"</td><td>Added <b>15-minute auto-expiry</b> (fail-closed abort) + explicit rollback plan on every ticket.</td></tr>
-          <tr><td>"I won't install Python just to test it."</td><td>Built the zero-install browser sandbox (`docs/index.html`) for instant 1-click verification.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · User Validation</span><span>Slide 07 · (8 / 14)</span></div>
-</section>
-
-<!-- SLIDE 08 (9/14): DIFFERENTIATION & COMPETITIVE LANDSCAPE -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 08 · Unique Value &amp; Competitive Landscape</div>
-    <h2>The Only Personal Agent Combining Zero-Cloud Privacy, Non-LLM Firewall &amp; Audit Proof</h2>
-  </div>
-  <div class="box" style="padding:14px 16px;">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:22%;">Capability / Value</th>
-          <th style="width:21%;color:#86efac;">Safdo Shield AI (Ours)</th>
-          <th style="width:19%;">ChatGPT / MS Copilot</th>
-          <th style="width:19%;">Zapier / Make AI</th>
-          <th style="width:19%;">Raw Ollama / Local CLI</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><b>Primary Strength</b></td><td>Private on-device agent + zero-trust security guard</td><td>Broad cloud reasoning &amp; consumer polish</td><td>Huge catalog of cloud SaaS connectors</td><td>Free local model execution for developers</td></tr>
-        <tr><td><b>Data Stays 100% On-Device</b></td><td><span class="pill p-green">YES · 0 Cloud Bytes</span></td><td>No (Cloud servers)</td><td>No (Cloud hosted)</td><td>Yes (Local only)</td></tr>
-        <tr><td><b>Independent Non-LLM Firewall</b></td><td><span class="pill p-green">YES · Deterministic</span></td><td>Model-level only</td><td>None built-in</td><td>None</td></tr>
-        <tr><td><b>Expiring Human Approval Gate</b></td><td><span class="pill p-green">YES · 15m Fail-Closed</span></td><td>Limited / optional</td><td>Manual webhook setup</td><td>None</td></tr>
-        <tr><td><b>SHA-256 Tamper-Evident Audit</b></td><td><span class="pill p-green">YES · Cryptographic</span></td><td>Opaque cloud logs</td><td>Basic run history</td><td>None</td></tr>
-        <tr><td><b>Marginal Cost per Task</b></td><td><b>~$0.0002</b> (Local)</td><td>$0.02–$0.15 API tokens</td><td>$0.01–$0.10 per task</td><td>~$0.0002 (Needs dev skill)</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="g3">
-    <div class="box ok"><h3>Defensible Moat #1</h3><p>Decoupled <b>Security Observer</b> outside the LLM context window — resilient even when underlying LLMs change.</p></div>
-    <div class="box ok"><h3>Defensible Moat #2</h3><p><b>Zero-token unit economics</b> lets us offer unlimited private daily triage at fixed subscription prices.</p></div>
-    <div class="box ok"><h3>Defensible Moat #3</h3><p><b>UAE PDPL &amp; GDPR audit-ready</b> SHA-256 receipts designed specifically for regulated &amp; expat professionals.</p></div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Competitive Landscape</span><span>Slide 08 · (9 / 14)</span></div>
-</section>
-
-<!-- SLIDE 09 (10/14): REVENUE MODEL & PROFITABILITY -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 09 · Revenue Model &amp; Profitability</div>
-    <h2>High-Margin Subscription Model Powered by $0.0002 Measured Local Cost per Task</h2>
-  </div>
-  <div class="g3">
-    <div class="box">
-      <span class="pill p-blue">TIER 1 · ACQUISITION</span>
-      <h3 style="margin-top:8px;">Open Core Local</h3>
-      <div class="stat sm" style="color:#fff;">$0 <span style="font-size:14px;color:var(--muted);">/ forever</span></div>
-      <ul>
-        <li>Open-source local triage agent</li>
-        <li>PII Redactor + Security Observer</li>
-        <li>Local SHA-256 Audit Ledger</li>
-        <li>Drives viral trust &amp; organic funnel</li>
-      </ul>
-    </div>
-    <div class="box hi">
-      <span class="pill p-gold">TIER 2 · CORE REVENUE</span>
-      <h3 style="margin-top:8px;">Pro Personal</h3>
-      <div class="stat sm">$19 <span style="font-size:14px;color:var(--muted);">/ month</span></div>
-      <ul>
-        <li>1-click macOS &amp; Windows app</li>
-        <li>Encrypted Telegram/WhatsApp 1-tap approvals</li>
-        <li>Multi-inbox watch + Calendar sync</li>
-        <li>Arabic &amp; English local voice briefings</li>
-      </ul>
-    </div>
-    <div class="box ok">
-      <span class="pill p-green">TIER 3 · HIGH ARPU</span>
-      <h3 style="margin-top:8px;">Executive &amp; Family Office</h3>
-      <div class="stat sm" style="color:#86efac;">$99 <span style="font-size:14px;color:var(--muted);">/ month</span></div>
-      <ul>
-        <li>Hardware-backed policy signing</li>
-        <li>Multi-device encrypted sync</li>
-        <li>UAE PDPL / GDPR audit PDF exports</li>
-        <li>Dedicated onboarding &amp; policy templates</li>
-      </ul>
-    </div>
-  </div>
-  <div class="box">
-    <h3>Unit Economics — Tested Costs vs. Scaling Forecast (Separated Transparently)</h3>
-    <div class="g2" style="margin-top:6px;">
-      <div>
-        <p style="font-size:13.5px;"><b>Measured Today:</b> Local inference electricity = <b>$0.0002/task</b>; Cloud API fee = <b>$0.00</b>; Support/relay infrastructure estimate per paid user = <b>~$1.80/mo</b>.</p>
-      </div>
-      <div>
-        <p style="font-size:13.5px;"><b>Forecast Targets (Assumptions):</b> Gross margin <b>&gt;88%</b> on Pro ($19/mo). Break-even at <b>~450 paid users</b> (~$10k MRR) after Dubai entity setup; Year-2 target 5,000 paid users (~$1.4M ARR).</p>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Revenue Model</span><span>Slide 09 · (10 / 14)</span></div>
-</section>
-
-<!-- SLIDE 10 (11/14): GO-TO-MARKET PLAN -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 10 · Go-To-Market Plan (Next 12 Months)</div>
-    <h2>Bottom-Up Developer Trust → Dubai Expat &amp; Executive Launch → GCC Partnerships</h2>
-  </div>
-  <div class="box">
-    <div class="bar-row">
-      <b>Q1 2027 · Seed Beta</b>
-      <div class="bar-bg"><div class="bar-fill" style="width:28%;background:linear-gradient(90deg,#38bdf8,#0284c7);"></div></div>
-      <span style="color:#7dd3fc;font-weight:700;">500 Beta Users</span>
-    </div>
-    <div class="bar-row">
-      <b>Q2 2027 · Dubai Launch</b>
-      <div class="bar-bg"><div class="bar-fill" style="width:55%;margin-left:18%;background:linear-gradient(90deg,#f59e0b,#d97706);"></div></div>
-      <span style="color:#fcd34d;font-weight:700;">2,500 Users</span>
-    </div>
-    <div class="bar-row">
-      <b>Q3–Q4 2027 · GCC Scale</b>
-      <div class="bar-bg"><div class="bar-fill" style="width:52%;margin-left:48%;background:linear-gradient(90deg,#22c55e,#15803d);"></div></div>
-      <span style="color:#86efac;font-weight:700;">10,000+ Users</span>
-    </div>
-  </div>
-  <div class="g3">
-    <div class="box">
-      <h3>1. Open-Source &amp; Live Proof</h3>
-      <ul>
-        <li>GitHub launch + <b>"Wi-Fi OFF Challenge"</b> short demo videos on YouTube &amp; LinkedIn.</li>
-        <li>Zero-install browser sandbox drives instant hands-on conversion with $0 paid ad spend.</li>
-      </ul>
-    </div>
-    <div class="box hi">
-      <h3>2. Dubai &amp; Nordic Hubs</h3>
-      <ul>
-        <li>Direct workshops with Dubai Chamber of Digital Economy, DIFC Innovation Hub, and Nordic expat founder communities.</li>
-        <li>Targeted waitlist of 500 early adopters by March 2027 Semi-Finals.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>3. Channel &amp; Budget Plan</h3>
-      <ul>
-        <li>Partnerships with boutique UAE privacy/legal advisors &amp; family-office IT boutiques (20% referral rev-share).</li>
-        <li>Initial 12-month GTM budget: <b>$30,000</b> (community workshops, creator demos, Arabic localization).</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Go-To-Market Plan</span><span>Slide 10 · (11 / 14)</span></div>
-</section>
-
-<!-- SLIDE 11 (12/14): ROADMAP, MILESTONES & DUBAI GRANT PLAN -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 11 · Roadmap, Key Milestones &amp; UAE Scaling Plan</div>
-    <h2>From Working MVP Today to Dubai Grand Finale (May 2027) &amp; UAE Incorporation</h2>
-  </div>
-  <div class="g4">
-    <div class="box ok">
-      <span class="pill p-green">DONE · JAN 2027</span>
-      <h3 style="margin-top:8px;">Phase 1: Verified MVP</h3>
-      <ul>
-        <li>Open-source Python + Ollama agent</li>
-        <li>4/4 security tests + browser sandbox</li>
-        <li>Live HD Demo &amp; Pitch submission</li>
-      </ul>
-    </div>
-    <div class="box hi">
-      <span class="pill p-blue">MAR 2027 · SEMI-FINALS</span>
-      <h3 style="margin-top:8px;">Phase 2: Desktop Beta</h3>
-      <ul>
-        <li>Signed macOS &amp; Windows installer</li>
-        <li>1-tap Telegram approval bridge</li>
-        <li>500 waitlist / 100 active beta testers</li>
-      </ul>
-    </div>
-    <div class="box warn">
-      <span class="pill p-gold">MAY 2027 · GRAND FINALE</span>
-      <h3 style="margin-top:8px;">Phase 3: Live Dubai Stage</h3>
-      <ul>
-        <li>Live on-stage Wi-Fi-OFF defense demo</li>
-        <li>Arabic + English local voice briefs</li>
-        <li>Dubai Internet City / DIFC AI License</li>
-      </ul>
-    </div>
-    <div class="box">
-      <span class="pill p-green">Q3–Q4 2027 · SCALE</span>
-      <h3 style="margin-top:8px;">Phase 4: GCC Commercial</h3>
-      <ul>
-        <li>Independent security red-team audit</li>
-        <li>10,000+ users &amp; 500+ paying Pro seats</li>
-        <li>First 5 GCC family-office pilots</li>
-      </ul>
-    </div>
-  </div>
-  <div class="box hi">
-    <h3>Deployment of the $150,000 Create AI Agents Championship Grant (UAE Entity)</h3>
-    <div class="g4" style="margin-top:8px;">
-      <div><b style="color:#7dd3fc;">35% ($52.5k)</b><p style="font-size:12.5px;">Core engineering: macOS/Windows desktop app, Arabic/English local voice, IMAP/Calendar connectors.</p></div>
-      <div><b style="color:#fcd34d;">25% ($37.5k)</b><p style="font-size:12.5px;">Third-party security red-team audit &amp; UAE PDPL / GDPR compliance certification kit.</p></div>
-      <div><b style="color:#86efac;">20% ($30.0k)</b><p style="font-size:12.5px;">Dubai company incorporation (DIFC / Dubai Internet City), legal licensing &amp; local ops.</p></div>
-      <div><b style="color:#c4b5fd;">20% ($30.0k)</b><p style="font-size:12.5px;">MENA + Nordic launch workshops, partner integrations &amp; privacy education.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Roadmap &amp; UAE Scaling</span><span>Slide 11 · (12 / 14)</span></div>
-</section>
-
-<!-- SLIDE 12 (13/14): FOUNDER'S STORY & TEAM -->
-<section class="slide">
-  <div>
-    <div class="tag">Slide 12 · Founder's Story &amp; Team Execution Plan</div>
-    <h2>Built by an Infrastructure &amp; Security Architect Who Lived the Privacy Problem Firsthand</h2>
-  </div>
-  <div class="g2">
-    <div class="box hi">
-      <h3>Deepak Raut — Solo Founder &amp; AI Systems Architect</h3>
-      <p style="font-size:13.5px;color:#94a3b8;margin-bottom:8px;">Based in Stockholm, Sweden · Senior DevOps &amp; Cloud Security Specialist</p>
-      <p><b>Personal Motivation:</b> Working in regulated Nordic banking &amp; enterprise infrastructure, I saw firsthand why zero-trust security boundaries exist in production — yet everyday personal AI tools ask people to upload their passports, bills, and emails to unverified cloud servers. I built Safdo Shield AI so every individual can enjoy enterprise-grade security on their own laptop.</p>
-      <ul>
-        <li><b>Core Strengths:</b> Production cloud/DevOps architecture, local Apple Silicon AI inference, deterministic security control planes &amp; automated verification.</li>
-        <li><b>Execution Proof:</b> Architected, coded, and security-tested Safdo Shield AI MVP + browser sandbox end-to-end solo.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Honest Solo-Founder Gap Coverage &amp; Dubai Hiring Plan</h3>
-      <p style="font-size:13.8px;">Transparently addressing solo-founder risks via the Championship Accelerator &amp; Grant:</p>
-      <ul>
-        <li><b>Product &amp; AI Engineering (Owned by Deepak):</b> Architecture, local LLM runtime, Security Observer, cryptographic audit ledger.</li>
-        <li><b>Gap #1 — Arabic UX &amp; Cross-Platform Desktop Packaging:</b> Hire 1 full-stack desktop/localization engineer in Dubai using Grant Engineering allocation (Q2 2027).</li>
-        <li><b>Gap #2 — UAE Enterprise &amp; Family-Office Sales:</b> Leverage Dubai Chamber of Digital Economy mentor network + appoint a Dubai-based commercial advisor post-Semi-Finals.</li>
-        <li><b>Gap #3 — Independent Security Validation:</b> Commission external red-team penetration testing prior to paid v1.0 launch.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span>Safdo Shield AI · Founder &amp; Team</span><span>Slide 12 · (13 / 14)</span></div>
-</section>
-
-<!-- CLOSING SLIDE (14/14): THANK YOU & CALL TO ACTION -->
-<section class="slide">
-  <div style="margin-top:26px;">
-    <div class="tag"><span class="pill p-green">Ready for Independent Judging Today</span> Thank You · Call to Action</div>
-    <h1>Every Person Deserves an AI Agent They Truly Own and Control.</h1>
-    <p class="lead"><b>Safdo Shield AI</b> — 100% On-Device Personal AI Agent with Independent Prompt-Injection Defense &amp; Cryptographic Human Approval.</p>
-  </div>
-  <div class="g3">
-    <div class="box hi">
-      <h3>1. Try Live Judge Sandbox (Zero Install)</h3>
-      <p style="font-size:13.5px;word-break:break-all;"><b>https://rautdeepak2025.github.io/safdo-shield-ai-agent/</b></p>
-      <p style="font-size:12.5px;color:var(--muted);">Test PII redaction, prompt injection blocking, AED 2,500 payment approval &amp; SHA-256 tamper detection in 60 seconds.</p>
-    </div>
-    <div class="box ok">
-      <h3>2. Inspect Full Source &amp; Tests</h3>
-      <p style="font-size:13.5px;word-break:break-all;"><b>https://github.com/rautdeepak2025/safdo-shield-ai-agent</b></p>
-      <p style="font-size:12.5px;color:var(--muted);">MIT Open Source · 4/4 automated security tests · Runs locally with Wi-Fi OFF.</p>
-    </div>
-    <div class="box warn">
-      <h3>3. Connect With Founder</h3>
-      <p style="font-size:13.5px;"><b>Deepak Raut</b><br/>Email: <b>rautdeepak2025@gmail.com</b><br/>YouTube: <b>@DeepakRaghunathRaut</b><br/>Next Step: <b>Live Wi-Fi-OFF Demo in Dubai!</b></p>
-    </div>
-  </div>
-  <div class="foot">
-    <span>Dubai Chamber of Digital Economy · Create AI Agents Championship · Best Personal AI Agent</span>
-    <span>Closing Slide (14 / 14)</span>
-  </div>
+  <div style="text-align:center;font-size:28px;font-weight:800;color:var(--amber);margin-bottom:6px;">The intelligence to act. The authority to protect.</div>
+  <div style="text-align:center;font-size:14px;color:var(--muted);">Safdo Shield AI &middot; github.com/rautdeepak2025/safdo-shield-ai-agent &middot; rautdeepak2025@gmail.com</div>
+  <div class="foot"><span>Safdo Shield AI &middot; v1.1.0 Global Guardian &middot; Synthetic Data Only</span><span>15 / 15</span></div>
 </section>
 
 </body>

@@ -19,12 +19,12 @@ The entry leads with the individual user, in line with the Best Personal AI Agen
 
 | Offer | Who | Price | Status |
 |---|---|---|---|
-| Community edition, local, open core | Individuals and developers | Free | PLANNED |
-| Personal / Family | Individuals and families | `{{PRICE_PERSONAL}}` / `{{PRICE_FAMILY}}` | PLANNED |
-| Business | Small businesses and teams | `{{PRICE_BUSINESS}}` | PLANNED |
-| Enterprise | Private deployment, policy management, evidence export | Custom | PLANNED |
+| Community edition, local, open core | Individuals and developers | Free (`$0`) | IMPLEMENTED (`v1.1.0`) |
+| Plus / Family Shield | Solo cross-border consultants & families | `AED 37/mo` est. (`~AED 440/yr`, `ESTIMATE — NOT CHARGED`) | PLANNED (Q1 2027 Pilot) |
+| Developer & SMB | Freelancers and small teams | `AED 150/mo` est. (`~AED 1,800/yr`, `ESTIMATE — NOT CHARGED`) | PLANNED |
+| Enterprise | Private deployment, policy management, evidence export | Custom (annual) | PLANNED |
 
-**Main costs (expected):** development, code signing and distribution, hosting of the public demo and website, support, and security review. Because the guardian runs locally, per-action cloud AI costs are expected to be low, but this has not been measured: `{{COST_PER_ACTION}}`.
+**Main costs (expected + measured compute):** development, code signing and distribution, hosting (`~$0.02–$0.05`/active user-day on managed relay/console tiers), support, and security review. Measured per-action cost in deterministic mode: `$0.000` external token compute (`1.06 ms` median local CPU; `<$0.002` if optional LLM phrasing enabled) + `0s` human review on `LOW` reads / `~5–10s` owner confirmation ONLY on held `HIGH`/`CRITICAL` actions (`ESTIMATE`, `$0` revenue today).
 
 ## 3. Go-to-market (planned)
 

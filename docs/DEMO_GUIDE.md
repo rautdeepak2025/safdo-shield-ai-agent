@@ -7,9 +7,9 @@
 - **Judge demo (static, GitHub Pages):** https://rautdeepak2025.github.io/safdo-shield-ai-agent/
 - **Live app (Render free instance):** https://safdo-shield-ai.onrender.com — the full control centre with six one-click demo roles. The free instance may take about a minute to wake on the first visit.
 
-- **Link:** `{{PROTOTYPE_URL}}`
-- **Login:** none required / `{{PROTOTYPE_LOGIN_IF_ANY}}`
-- **Availability:** kept live until at least 29 January 2027 (semi-final announcement), and ideally until the end of the championship.
+- **Link (1st Click — No Install):** https://safdo-shield-ai.onrender.com (`v1.1.0` live web app) · Backup Static Replay: https://rautdeepak2025.github.io/safdo-shield-ai-agent/
+- **Login:** No password needed — click **"Sign in as Owner"** (1 click) to run live attacks/approvals, or **"Judge (read-only viewer)"** to verify RBAC isolation.
+- **Availability:** kept live until at least 29 January 2027 (semi-final announcement), and through the May 2027 Grand Finale.
 
 The judge demo is a static browser page, so it needs no installation. It reproduces the guardian's decision logic in the browser and is labelled to say which parts are simulated. The full Python backend runs locally.
 
